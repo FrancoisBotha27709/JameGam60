@@ -1,0 +1,261 @@
+{
+	"_scriptorium": 1,
+	"_lid": "cmwdnmqggvpj7",
+	"updated": 1794494541468,
+	"id": "collective_call",
+	"title": "Collective Call",
+	"start": "line_1",
+	"chars": {
+		"player": {
+			"name": "Pilot",
+			"rank": "Pilot"
+		},
+		"quartermaster_vael": {
+			"name": "QM Vael",
+			"rank": ""
+		},
+		"aegis": {
+			"name": "AEGIS",
+			"rank": ""
+		},
+		"collect_rep": {
+			"name": "Collective Representative",
+			"rank": ""
+		},
+		"hive_rep": {
+			"name": "Hive Representative",
+			"rank": ""
+		}
+	},
+	"nodes": {
+		"line_1": {
+			"id": "line_1",
+			"type": "line",
+			"x": 60,
+			"y": 80,
+			"character": "aegis",
+			"text": "Incoming call from... Collective Rep\n",
+			"mood": "",
+			"voice": "",
+			"comment": "",
+			"effects": [],
+			"choices": [
+				{
+					"text": "Accept call AEGIS",
+					"say": "",
+					"if": "",
+					"once": false,
+					"echo": true,
+					"notice": "",
+					"effects": [],
+					"next": "line_3",
+					"record": null
+				},
+				{
+					"text": "Decline call...",
+					"say": "",
+					"if": "",
+					"once": false,
+					"echo": true,
+					"notice": "",
+					"effects": [],
+					"next": "line_2",
+					"record": null
+				}
+			],
+			"cases": [],
+			"next": "line_2",
+			"default": null,
+			"record": null
+		},
+		"line_2": {
+			"id": "line_2",
+			"type": "line",
+			"x": 479,
+			"y": 332,
+			"character": "aegis",
+			"text": "I would advise against this Pilot",
+			"mood": "",
+			"voice": "",
+			"comment": "",
+			"effects": [],
+			"choices": [
+				{
+					"text": "Fine whatever... Accept Call",
+					"say": "",
+					"if": "",
+					"once": false,
+					"echo": true,
+					"notice": "",
+					"effects": [],
+					"next": "line_3",
+					"record": null
+				},
+				{
+					"text": "Nope not answering",
+					"say": "",
+					"if": "",
+					"once": false,
+					"echo": true,
+					"notice": "",
+					"effects": [],
+					"next": "end_1",
+					"record": null
+				}
+			],
+			"cases": [],
+			"next": "end_1",
+			"default": null,
+			"record": null
+		},
+		"end_1": {
+			"id": "end_1",
+			"type": "end",
+			"x": 884,
+			"y": 615,
+			"character": "",
+			"text": "",
+			"mood": "",
+			"voice": "",
+			"comment": "",
+			"effects": [],
+			"choices": [],
+			"cases": [],
+			"next": null,
+			"default": null,
+			"record": null
+		},
+		"line_3": {
+			"id": "line_3",
+			"type": "line",
+			"x": 879,
+			"y": 7,
+			"character": "collect_rep",
+			"text": "Pilot. Has Quartermaster Vael explained your mission to you?\nRespond.",
+			"mood": "",
+			"voice": "",
+			"comment": "",
+			"effects": [],
+			"choices": [],
+			"cases": [],
+			"next": "line_4",
+			"default": null,
+			"record": null
+		},
+		"line_4": {
+			"id": "line_4",
+			"type": "line",
+			"x": 1270,
+			"y": 66,
+			"character": "player",
+			"text": "Yes",
+			"mood": "",
+			"voice": "",
+			"comment": "",
+			"effects": [],
+			"choices": [],
+			"cases": [],
+			"next": "line_5",
+			"default": null,
+			"record": null
+		},
+		"line_5": {
+			"id": "line_5",
+			"type": "line",
+			"x": 1749,
+			"y": 58,
+			"character": "collect_rep",
+			"text": "Great, additionally, there are agents dispatched to other belts in your [color=#e88f79]sector[/color]. Respond. ",
+			"mood": "",
+			"voice": "",
+			"comment": "",
+			"effects": [],
+			"choices": [],
+			"cases": [],
+			"next": "line_6",
+			"default": null,
+			"record": null
+		},
+		"line_6": {
+			"id": "line_6",
+			"type": "line",
+			"x": 2175,
+			"y": 251,
+			"character": "player",
+			"text": "Why? I can handle this sector on my own, everything should be simple!",
+			"mood": "",
+			"voice": "",
+			"comment": "",
+			"effects": [],
+			"choices": [],
+			"cases": [],
+			"next": "line_7",
+			"default": null,
+			"record": null
+		},
+		"line_7": {
+			"id": "line_7",
+			"type": "line",
+			"x": 2603,
+			"y": 340,
+			"character": "collect_rep",
+			"text": "No. Because of their involvement every few quotas you reach they will [color=#e88f79][b]help[/b][/color] you reach your goal.\n\n[b]--END CALL--[/b]",
+			"mood": "",
+			"voice": "",
+			"comment": "",
+			"effects": [],
+			"choices": [],
+			"cases": [],
+			"next": "line_15",
+			"default": null,
+			"record": null
+		},
+		"line_15": {
+			"id": "line_15",
+			"type": "line",
+			"x": 3123,
+			"y": 407,
+			"character": "aegis",
+			"text": "This call has beem concluded",
+			"mood": "",
+			"voice": "",
+			"comment": "",
+			"effects": [],
+			"choices": [],
+			"cases": [],
+			"next": "end_2",
+			"default": null,
+			"record": null
+		},
+		"end_2": {
+			"id": "end_2",
+			"type": "end",
+			"x": 3498,
+			"y": 520,
+			"character": "",
+			"text": "",
+			"mood": "",
+			"voice": "",
+			"comment": "",
+			"effects": [],
+			"choices": [],
+			"cases": [],
+			"next": null,
+			"default": null,
+			"record": null
+		}
+	},
+	"view": {
+		"x": -2774.578053088117,
+		"y": 6.139574860810171,
+		"z": 0.9934741168946482
+	},
+	"vocab": {
+		"flag": [],
+		"fact": [],
+		"counter": [],
+		"event": [],
+		"conv": [],
+		"voice": []
+	}
+}

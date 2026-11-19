@@ -241,3 +241,7 @@ func _spawn_hit_fx(point : Vector2) -> void:
 	parent.add_child(effect)
 	effect.global_position = point
 	effect.play()
+
+func edge_distance(world_pos : Vector2) -> float:
+	var d := world_pos.distance_to(surface_point(world_pos))
+	return -d if Geometry2D.is_point_in_polygon(to_local(world_pos), _poly) else d

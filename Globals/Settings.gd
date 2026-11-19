@@ -3,6 +3,7 @@ extends Node
 signal changed(key: String, value: Variant)
 
 const PATH := "user://settings.cfg"
+const THEME_PATH := "res://Assets/theme.tres"
 const BUS_SECTION := "audio_buses"
 const BUS_KEY_PREFIX := "bus_volume:"
 const SAVE_DELAY_SECONDS := 0.5
@@ -342,6 +343,7 @@ func _show_fps(on: bool) -> void:
 		_fps_layer.layer = 100
 
 		_fps_label = Label.new()
+		_fps_label.theme = load(THEME_PATH)
 		_fps_label.position = Vector2(8.0, 4.0)
 
 		_fps_layer.add_child(_fps_label)

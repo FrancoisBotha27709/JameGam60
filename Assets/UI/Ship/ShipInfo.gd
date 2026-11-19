@@ -32,6 +32,7 @@ var _straight_length: float = 50.0
 var _diagonal_length: float = 60.0
 
 var _path := PackedVector2Array()
+var _path_segment_lengths := PackedFloat32Array()
 var _path_total_length: float = 0.0
 var _line_progress: float = 0.0
 var _line_tween: Tween
@@ -40,6 +41,9 @@ var _quick: bool = false
 var _setup_called: bool = false
 var _refresh_queued: bool = false
 var _is_typing: bool = false
+var _last_sent_title: String = ""
+var _last_sent_data: Dictionary = {}
+var _has_sent_content: bool = false
 
 var _external_layout := false
 var _external_panel_rect := Rect2()
@@ -183,7 +187,11 @@ func _refresh() -> void:
 	var new_path := _compute_path()
 
 	if _shown and _paths_equal(new_path, _path):
-		if node_panel.visible:
+		if node_panel.visible and (
+			not _has_sent_content
+			or _title != _last_sent_title
+			or _data != _last_sent_data
+		):
 			_send_content(true)
 		return
 
@@ -192,7 +200,13 @@ func _refresh() -> void:
 
 func _set_path(new_path: PackedVector2Array) -> void:
 	_path = new_path
-	_path_total_length = _path_length()
+	_path_segment_lengths.clear()
+	_path_total_length = 0.0
+
+	for point_index in range(1, _path.size()):
+		var segment_length := _path[point_index].distance_to(_path[point_index - 1])
+		_path_segment_lengths.append(segment_length)
+		_path_total_length += segment_length
 
 func _play_line(quick: bool) -> void:
 	if _line_tween != null and _line_tween.is_valid():
@@ -245,32 +259,28 @@ func _draw_line() -> void:
 	if node_line == null or _path.size() < 2:
 		return
 
-	node_line.clear_points()
-
 	if _line_progress >= 1.0:
-		for point in _path:
-			node_line.add_point(point)
+		node_line.points = _path
 		return
 
+	var revealed_points := PackedVector2Array()
 	var remaining := _path_total_length * _line_progress
-	node_line.add_point(_path[0])
+	revealed_points.append(_path[0])
 
-	for i in range(1, _path.size()):
-		var segment := _path[i] - _path[i - 1]
-		var segment_length := segment.length()
+	for segment_index in _path_segment_lengths.size():
+		var segment := _path[segment_index + 1] - _path[segment_index]
+		var segment_length := _path_segment_lengths[segment_index]
 
 		if remaining >= segment_length:
-			node_line.add_point(_path[i])
+			revealed_points.append(_path[segment_index + 1])
 			remaining -= segment_length
 		else:
-			node_line.add_point(_path[i - 1] + segment.normalized() * remaining)
+			if segment_length > 0.0:
+				revealed_points.append(_path[segment_index] + segment / segment_length * remaining)
 			break
 
-func _path_length() -> float:
-	var total := 0.0
-	for i in range(1, _path.size()):
-		total += _path[i].distance_to(_path[i - 1])
-	return total
+	node_line.points = revealed_points
+
 
 func _compute_path() -> PackedVector2Array:
 	var start := Vector2.ZERO

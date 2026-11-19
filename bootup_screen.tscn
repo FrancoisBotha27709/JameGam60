@@ -32,11 +32,6 @@ backdrop = NodePath("Backdrop")
 smooth_progress = false
 information_label = NodePath("Layout/Rows/Body/InfoPanel/Margin/Body")
 godot_intro_text = "[center][img=256x96]res://icon_mono.png[/img][/center]"
-credit_sections = Array[Dictionary]([{
-"duration": 2.5,
-"text": "[color=#4dd9ff][b]DESIGN & DEVELOPMENT[/b][/color]
-Francois Botha"
-}])
 
 [node name="AudioContainer" type="Node" parent="." unique_id=2129105536]
 

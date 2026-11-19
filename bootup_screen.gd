@@ -24,8 +24,10 @@ const MAIN_MENU_PATH := "res://Data/Menu/main_menu.tscn"
 @export_range(1.0, 150.0, 1.0) var deleting_speed: float = 55.0 ## Characters erased per second.
 ## Add, remove, or reorder dictionaries here. Each section needs a "text" and can have a "duration".
 @export var credit_sections: Array[Dictionary] = [
-	{"text": "[color=#4dd9ff][b]DESIGN & DEVELOPMENT[/b][/color]\nYour Name", "duration": 2.5},
-	{"text": "[color=#4dd9ff][b]SPECIAL THANKS[/b][/color]\nEveryone who supported the project", "duration": 2.5}
+	{"text": "[color=#4dd9ff][b]DESIGN & DEVELOPMENT[/b][/color]\nFrancois Botha", "duration": 2.5},
+	{"text": "[color=#4dd9ff][b]MUSIC CREATION[/b][/color]\nClayton Tapp", "duration": 2.5},
+	{"text": "[color=#4dd9ff][b]SOUND FX[/b][/color]\nMilo\n\n[color=#4dd9ff][b]ADDITIONAL SOUND FX[/b][/color]\n SoundLab by Francois Botha ", "duration": 2.5},
+	{"text": "[color=#4dd9ff][b]SPECIAL THANKS[/b][/color]\nEveryone who supported the project", "duration": 2.5},
 ]
 
 var _menu_loaded: bool = false

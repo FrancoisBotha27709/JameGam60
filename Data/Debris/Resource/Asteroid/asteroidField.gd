@@ -445,3 +445,11 @@ func _collide_rocks() -> void:
 				second.velocity = (second.velocity + normal * (impulse / second_mass)).limit_length(max_speed)
 
 #endregion
+
+func rocks_near(world_pos : Vector2, margin : float) -> Array[AsteroidObject]:
+	var result : Array[AsteroidObject] = []
+	for rock in _awake:
+		var reach := rock.radius + margin
+		if world_pos.distance_squared_to(rock.global_position) <= reach * reach:
+			result.append(rock)
+	return result

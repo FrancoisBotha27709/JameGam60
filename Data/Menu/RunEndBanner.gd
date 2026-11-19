@@ -132,14 +132,13 @@ const PAYLOAD_TAIL : String = "[color=#ff5966][ ERROR ] [/color] Power suppl
 
 @export_group("Nodes")
 @export var overlay : DitherVignette
-@export var backpanel : PanelContainer
+@export var report : RunReport
 @export var tag : Label
 @export var title : Label
 @export var sub : Label
 @export var score : Label
 @export var flash : ColorRect
 @export var overlow : RichTextLabel
-@export var summary_lbl : Label
 @export var backdrop : HangarBackdrop
 @export var progress_bar : HangarProgressBar
 
@@ -204,7 +203,6 @@ const PAYLOAD_TAIL : String = "[color=#ff5966][ ERROR ] [/color] Power suppl
 @export var sub_type_time : float = 0.8
 @export var score_fade_time : float = 0.15
 @export var score_count_time : float = 0.8
-@export var summary_type_time : float = 1.0
 @export var end_pause : float = 0.3
 
 @export_subgroup("Slam")
@@ -244,6 +242,8 @@ func _update_focal_point() -> void:
 
 func _tint(color : Color) -> void:
 	for node in find_children("*", "HangarPlate", true, false):
+		if report.is_ancestor_of(node):
+			continue
 		(node as HangarPlate).accent_color = color
 
 func _config(reason : int) -> Dictionary:
@@ -319,23 +319,61 @@ func play(reason : int, final_score : int, quota : int) -> void:
 	sub.visible_ratio = 0.0
 	score.text = ""
 	score.modulate.a = 0.0
-	summary_lbl.text = _format_summary()
-	summary_lbl.visible_ratio = 0.0
 	overlow.text = (PAYLOAD + "\n").repeat(payload_repeats) + PAYLOAD_TAIL
 	overlow.visible_ratio = 0.0
 	overlow.modulate.a = 1.0
-	backpanel.modulate.a = 0.0
+	report.close()
+	report.modulate.a = 0.0
 
 	await get_tree().process_frame
 	pivot_offset = size / 2.0
 	title.pivot_offset = Vector2(0.0, title.size.y / 2.0)
 
-	# The failure console fades in over the game instead of appearing in one frame.
 	_tween = create_tween()
 	_tween.tween_property(self, "modulate:a", 1.0, fade_in_time)
 	_tween.parallel().tween_property(overlay, "intensity", intro_intensity, fade_in_time)
 	_build_death(reason)
 	_build_reveal(final_score, quota)
+
+# Quota met: no death sequence, just the results over the hangar backdrop.
+func show_results(final_score : int, quota : int) -> void:
+	_calm = Settings.photosensitive()
+	_kill_tweens()
+	_reset_fx()
+	_tag_text = "// QUOTA MET //"
+	_title_text = "QUOTA MET"
+	overlay.tint = MenuStyle.ACCENT
+	_set_intensity(backdrop_intensity)
+	_set_flash(Color(0, 0, 0, 0))
+	tag.text = _tag_text
+	tag.add_theme_color_override("font_color", MenuStyle.ACCENT)
+	tag.modulate.a = 1.0
+	title.text = _title_text
+	title.modulate.a = 1.0
+	title.scale = Vector2.ONE
+	title.add_theme_color_override("font_shadow_color", Color(MenuStyle.ACCENT, 0.55))
+	sub.text = "TARGET REACHED"
+	sub.visible_ratio = 1.0
+	score.modulate.a = 1.0
+	_set_score(1.0, final_score, quota)
+	overlow.modulate.a = 0.0
+	_tint(MenuStyle.ACCENT)
+	_update_focal_point()
+	modulate.a = 0.0
+	show()
+	report.modulate.a = 1.0
+	report.show_report(DataCollector.build_report())
+	_tween = create_tween()
+	_tween.tween_property(self, "modulate:a", 1.0, fade_in_time)
+
+func hide_results() -> void:
+	_kill_tweens()
+	position = Vector2.ZERO
+	report.close()
+	hide()
+
+func _show_report() -> void:
+	report.show_report(DataCollector.build_report())
 
 func _reset_fx() -> void:
 	position = Vector2.ZERO
@@ -344,23 +382,19 @@ func _reset_fx() -> void:
 	if _layout:
 		_layout.position = Vector2.ZERO
 
-# Each ending dies differently, then fades to black before the results come up.
 func _build_death(reason : int) -> void:
 	var to_black := death_fade
 	if _calm:
 		_tween.tween_method(_calm_spew, 0.0, 1.0, calm_reveal_time)
 		to_black = calm_fade_to_black
 	elif reason == DataCollector.EndReason.MELTDOWN:
-		# Errors and viruses pile up faster and faster, then the screen collapses like a dying CRT.
 		_tween.tween_method(_spew, 0.0, 1.0, spew_time) \
 			.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 		_tween.tween_method(_crash, 0.0, 1.0, crash_time)
 		to_black = 0.08
 	elif reason == DataCollector.EndReason.FUEL_EMPTY:
-		# An engine starving for fuel: misfires get slower and deeper until it quits.
 		_tween.tween_method(_sputter, 0.0, 1.0, sputter_time)
 	else:
-		# Quota missed: a plain, steady countdown with no glitching.
 		_tween.tween_method(_tick, 0.0, 1.0, tick_time)
 
 	_tween.tween_property(flash, "color", Color(0, 0, 0, 1), to_black)
@@ -373,7 +407,8 @@ func _build_reveal(final_score : int, quota : int) -> void:
 	_tween.tween_property(flash, "color:a", 0.0, fade)
 	_tween.parallel().tween_property(overlow, "modulate:a", backdrop_text_alpha, backdrop_fade_time)
 	_tween.parallel().tween_property(overlay, "intensity", backdrop_intensity, backdrop_fade_time)
-	_tween.parallel().tween_property(backpanel, "modulate:a", 1.0, window_open_time)
+	_tween.parallel().tween_callback(_show_report)
+	_tween.parallel().tween_property(report, "modulate:a", 1.0, window_open_time)
 	_tween.tween_callback(_slam)
 	_tween.tween_property(title, "modulate:a", 1.0, title_fade_time)
 	_tween.parallel().tween_property(title, "scale", Vector2.ONE, title_slam_time) \
@@ -383,7 +418,6 @@ func _build_reveal(final_score : int, quota : int) -> void:
 	_tween.tween_property(sub, "visible_ratio", 1.0, sub_type_time)
 	_tween.tween_property(score, "modulate:a", 1.0, score_fade_time)
 	_tween.tween_method(_set_score.bind(final_score, quota), 0.0, 1.0, score_count_time)
-	_tween.tween_property(summary_lbl, "visible_ratio", 1.0, summary_type_time)
 	_tween.tween_interval(end_pause)
 	_tween.tween_callback(_finish)
 
@@ -396,7 +430,6 @@ func _garble(text : String, amount : float) -> String:
 		out += GLITCH_GLYPHS[randi() % GLITCH_GLYPHS.length()] if character != " " and randf() < amount else character
 	return out
 
-# MELTDOWN: errors flood in, the layout tears sideways, text and gauge corrupt.
 func _spew(t : float) -> void:
 	_music_progress(t)
 	overlow.visible_ratio = t
@@ -417,7 +450,6 @@ func _spew(t : float) -> void:
 	title.scale = Vector2.ONE
 	title.text = _garble(_title_text, t * 0.8)
 
-# Last moment of a dying monitor: the picture squeezes to a line, then a dot.
 func _crash(t : float) -> void:
 	overlow.modulate.a = 0.0
 	position = Vector2.ZERO
@@ -426,7 +458,6 @@ func _crash(t : float) -> void:
 	scale = Vector2(maxf(1.0 - smoothstep(0.6, 1.0, t), 0.002), maxf(1.0 - smoothstep(0.0, 0.6, t), 0.004))
 	_set_intensity(lerpf(0.9, 0.2, t))
 
-# FUEL_EMPTY: engine misfire. Brightness dips softly, the fuel gauge drains and flickers.
 func _sputter(t : float) -> void:
 	_music_progress(t)
 	var engine_on := sin(t * sputter_frequency * (1.0 - 0.6 * t)) > sputter_threshold_base + t * sputter_threshold_slope
@@ -441,7 +472,6 @@ func _sputter(t : float) -> void:
 	tag.modulate.a = _dim
 	title.modulate.a = 0.0
 
-# QUOTA MISSED: calm, steady ticks as time runs out.
 func _tick(t : float) -> void:
 	_music_progress(t)
 	var stepped := floorf(t * tick_steps) / tick_steps
@@ -455,7 +485,6 @@ func _calm_spew(t : float) -> void:
 	progress_bar.value = 1.0 - t
 	_set_intensity(calm_intensity_start + calm_intensity_gain * t)
 
-# Runs under the black fade: puts everything back so the results can fade in clean.
 func _death() -> void:
 	_music_death()
 	_reset_fx()
@@ -494,6 +523,7 @@ func stop() -> void:
 	_kill_tweens()
 	position = Vector2.ZERO
 	_restore_music()
+	report.close()
 	hide()
 
 func _kill_tweens() -> void:
@@ -508,31 +538,3 @@ func _set_flash(c : Color) -> void:
 
 func _set_intensity(v : float) -> void:
 	overlay.intensity = v
-
-func _format_summary() -> String:
-	var p := DataCollector.player as Player
-	if p == null or not is_instance_valid(p):
-		return ""
-
-	var s : Dictionary = p.get_summary()
-	var t : float = float(s.get("time", 0.0))
-
-	var lines : PackedStringArray = [
-		"DEBRIS COLLECTED  %d  (DELIVERED %d)" % [
-			int(s.get("debris_collected", 0)),
-			int(s.get("debris_delivered", 0))
-		],
-		"TIME  %d:%02d" % [int(t) / 60, int(t) % 60],
-		"DISTANCE  %d" % roundi(float(s.get("distance", 0.0))),
-		"TOP SPEED  %d   AVG  %d" % [
-			roundi(float(s.get("top_speed", 0.0))),
-			roundi(float(s.get("avg_speed", 0.0)))
-		],
-		"CRASHES  %d" % int(s.get("crashes", 0)),
-		"PEAK LOAD  %.1f" % float(s.get("peak_load", 0.0)),
-		"FUEL BURNED  %d" % roundi(float(s.get("fuel_burned", 0.0))),
-		"PEAK HEAT  %d%%" % roundi(float(s.get("peak_heat_pct", 0.0))),
-		"BOOST TIME  %.1fs" % float(s.get("boost_time", 0.0)),
-	]
-
-	return "\n".join(lines)

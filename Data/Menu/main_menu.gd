@@ -2,6 +2,9 @@ class_name MainMenu
 extends BaseMenu
 
 signal ship_switched
+## Emitted once, as soon as the menu starts leaving (play, quit, tutorial, or any scene change).
+signal menu_open
+signal menu_left
 
 const FIRST_LAUNCH_PATH := "user://first_launch.cfg"
 const FIRST_LAUNCH_SECTION := "launch"
@@ -18,7 +21,7 @@ const PIP_SIZE_SELECTED := Vector2(42.0, 6.0)
 
 @export_group("Scene Nodes")
 @export_subgroup("Backdrop")
-@export var starfield : TextureRect
+@export var starfield : Starfield
 @export var backdrop : HangarBackdrop
 @export var ship_stage : Control
 @export var ship_container : ShipContainer
@@ -65,13 +68,18 @@ const PIP_SIZE_SELECTED := Vector2(42.0, 6.0)
 var _dissolve_material : ShaderMaterial
 var _starfield_material : ShaderMaterial
 var _dissolve_progress : float = 0.0
+var _has_set_dissolve_progress : bool = false
 var _dissolve_tween : Tween
 var _name_tween : Tween
 var _parallax := Vector2.ZERO
+var _last_starfield_position := Vector2(INF, INF)
+var _last_stage_position := Vector2(INF, INF)
+var _last_backdrop_focal_point := Vector2(INF, INF)
 var _elapsed_seconds : float = 0.0
 var _status_timer : float = 0.0
 var _is_leaving : bool = false
 var _is_launching : bool = false
+var _has_left : bool = false
 
 #region Lifecycle
 func _ready() -> void:
@@ -95,7 +103,8 @@ func _ready() -> void:
 		_mark_launched()
 		# Deferred so the menu layout is finished before the popup opens.
 		_show_tutorial.call_deferred()
-
+	menu_open.emit()
+	
 func _process(delta: float) -> void:
 	_elapsed_seconds += delta
 	_update_parallax(delta)
@@ -146,7 +155,8 @@ func _mark_launched() -> void:
 #region Button actions
 func _show_tutorial() -> void:
 	#tutorial_popup.show_popup()
-	get_tree().change_scene_to_file("res://Data/Talking/talking_screen.tscn")
+	_emit_menu_left()
+	get_tree().change_scene_to_file("res://Data/Dialogue/talking_screen.tscn")
 
 func _on_options_pressed() -> void:
 	Settings.show_options()
@@ -157,17 +167,20 @@ func _on_play_pressed() -> void:
 	_is_leaving = true
 	await _play_launch()
 	await _leave_menu()
+	_emit_menu_left()
 	get_tree().change_scene_to_packed(game_path)
 
 func _on_quit_pressed() -> void:
 	if _is_leaving:
 		return
 	await _leave_menu()
+	_emit_menu_left()
 	get_tree().quit()
 
 func _leave_menu() -> void:
 	_is_leaving = true
 	backdrop.trigger_pulse()
+	_emit_menu_left()
 	await close()
 #endregion
 
@@ -177,19 +190,37 @@ func _update_parallax(delta: float) -> void:
 		return
 	var mouse_offset := (get_viewport().get_mouse_position() / size - Vector2(0.5, 0.5)) * 2.0
 	_parallax = _parallax.lerp(mouse_offset.clamp(-Vector2.ONE, Vector2.ONE), 1.0 - exp(-parallax_smoothing * delta))
-	backdrop.parallax = _parallax
+	if backdrop.parallax != _parallax:
+		backdrop.parallax = _parallax
+
 	if _starfield_material != null:
-		_starfield_material.set_shader_parameter("camera_position", _parallax * starfield_pan_pixels)
+		var starfield_position := _parallax * starfield_pan_pixels
+		if not starfield_position.is_equal_approx(_last_starfield_position):
+			_starfield_material.set_shader_parameter("camera_position", starfield_position)
+			_last_starfield_position = starfield_position
 
 # The ship hovers above the center of the ship selector, and the backdrop's landing pad follows it.
 func _update_stage() -> void:
-	ship_stage.global_position = Vector2(ship_selector.get_global_rect().get_center().x, size.y * stage_height_ratio)
-	backdrop.focal_point = ship_stage.global_position - backdrop.global_position
+	var stage_position := Vector2(
+		ship_selector.get_global_rect().get_center().x,
+		size.y * stage_height_ratio
+	)
+	if not stage_position.is_equal_approx(_last_stage_position):
+		ship_stage.global_position = stage_position
+		_last_stage_position = stage_position
+
+	var focal_point := ship_stage.global_position - backdrop.global_position
+	if not focal_point.is_equal_approx(_last_backdrop_focal_point):
+		backdrop.focal_point = focal_point
+		_last_backdrop_focal_point = focal_point
+
 	if not _is_launching:
-		ship_container.position = Vector2(
+		var ship_position := Vector2(
 			_parallax.x * ship_parallax_pixels,
 			sin(_elapsed_seconds * ship_bob_speed) * ship_bob_height
 		)
+		if not ship_position.is_equal_approx(ship_container.position):
+			ship_container.position = ship_position
 
 func _update_status_readout() -> void:
 	status_label.text = "SYSTEMS NOMINAL    %s" % Time.get_time_string_from_system()
@@ -205,7 +236,10 @@ func _step_ship(direction: int) -> void:
 	_transition_to_ship()
 
 func _set_dissolve_progress(value: float) -> void:
+	if _has_set_dissolve_progress and is_equal_approx(_dissolve_progress, value):
+		return
 	_dissolve_progress = value
+	_has_set_dissolve_progress = true
 	if _dissolve_material != null:
 		_dissolve_material.set_shader_parameter("progress", value)
 
@@ -273,7 +307,7 @@ func _play_launch() -> void:
 #endregion
 
 #region Ship readout
-func _refresh_ship_readout(design: Variant) -> void:
+func _refresh_ship_readout(design: ShipDesign) -> void:
 	ship_name_label.text = design.ship_name
 	ship_name_label.visible_ratio = 0.0
 	_name_tween = restart_tween(_name_tween)
@@ -289,6 +323,16 @@ func _refresh_ship_pips() -> void:
 		var pip := ship_pips.get_child(pip_index) as ColorRect
 		var is_selected := pip_index == DataCollector.selected_ship_index
 		pip.visible = pip_index < ship_count
-		pip.color = MenuStyle.ACCENT if is_selected else Color(MenuStyle.ACCENT, 0.3)
-		pip.custom_minimum_size = PIP_SIZE_SELECTED if is_selected else PIP_SIZE
+		var pip_color := MenuStyle.ACCENT if is_selected else Color(MenuStyle.ACCENT, 0.3)
+		var pip_size := PIP_SIZE_SELECTED if is_selected else PIP_SIZE
+		if pip.color != pip_color:
+			pip.color = pip_color
+		if pip.custom_minimum_size != pip_size:
+			pip.custom_minimum_size = pip_size
 #endregion
+
+func _emit_menu_left() -> void:
+	if _has_left:
+		return
+	_has_left = true
+	menu_left.emit()

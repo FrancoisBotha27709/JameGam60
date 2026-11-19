@@ -114,13 +114,30 @@ func play() -> void:
 # Starts the loop once; repeated calls 
 # (such as a signal firing every frame) are ignored while it runs.
 func _start_loop() -> void:
-	if is_instance_valid(_loop_player): return
+	if _audio == null or is_instance_valid(_loop_player): return
 	_loop_player = _audio.loop(sound, _host, volume_db, pitch, positional, bus)
 
 func stop() -> void:
 	if _audio == null or not is_instance_valid(_loop_player): return
-	_audio.stop_loop(_loop_player, fade_out)
+	stop_loop_unscaled(_audio, _loop_player, fade_out, get_tree())
 	_loop_player = null
+
+# Stops a looping player with a fade that ignores Engine.time_scale.
+# DialoguePanel freezes time (time_scale = 0) while a conversation is open, so any fade
+# driven by scaled time never finishes and the loop keeps playing forever.
+static func stop_loop_unscaled(audio : Node, player : Node, fade : float, tree : SceneTree) -> void:
+	if audio == null or not is_instance_valid(player): return
+	if tree == null or fade <= 0.0 or not ("volume_db" in player):
+		_finish_stop(audio, player)
+		return
+	var tween := tree.create_tween().set_ignore_time_scale(true)
+	tween.tween_property(player, "volume_db", -80.0, fade)
+	tween.tween_callback(_finish_stop.bind(audio, player))
+
+static func _finish_stop(audio : Node, player : Node) -> void:
+	if not is_instance_valid(player): return
+	player.stop()
+	audio.stop_loop(player, 0.0)
 
 func _exit_tree() -> void:
 	if not Engine.is_editor_hint(): stop()

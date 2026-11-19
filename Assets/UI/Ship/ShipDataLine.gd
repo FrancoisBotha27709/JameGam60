@@ -4,34 +4,40 @@ class_name ShipDataLine
 @export var straight_length: float = 50.0:
 	set(value):
 		straight_length = maxf(value, 0.0)
-		_update_line()
+		if not _suspend_updates:
+			_update_line()
 
 @export_range(0.0, 89.9, 0.1) var turn_angle: float = 45.0:
 	set(value):
 		turn_angle = clampf(value, 0.0, 89.9)
-		_update_line()
+		if not _suspend_updates:
+			_update_line()
 
 ## -1 bends left, 1 bends right.
 @export_range(-1, 1, 2) var horizontal_direction: int = 1:
 	set(value):
 		horizontal_direction = -1 if value < 0 else 1
-		_update_line()
+		if not _suspend_updates:
+			_update_line()
 
 ## -1 bends upward, 1 bends downward.
 @export_range(-1, 1, 2) var vertical_direction: int = -1:
 	set(value):
 		vertical_direction = -1 if value < 0 else 1
-		_update_line()
+		if not _suspend_updates:
+			_update_line()
 
 var start_point: Vector2 = Vector2.ZERO:
 	set(value):
 		start_point = value
-		_update_line()
+		if not _suspend_updates:
+			_update_line()
 
 var target_point: Vector2 = Vector2.ZERO:
 	set(value):
 		target_point = value
-		_update_line()
+		if not _suspend_updates:
+			_update_line()
 
 var line_data: Dictionary = {}:
 	set(value):
@@ -44,16 +50,21 @@ var reveal: float = 1.0:
 		_apply_reveal()
 
 var _full_path := PackedVector2Array()
+var _segment_lengths := PackedFloat32Array()
+var _path_total_length: float = 0.0
 var _reveal_tween: Tween
+var _suspend_updates: bool = false
 
 
 func setup(start: Vector2, target: Vector2, data: Dictionary = {},
 		direction_x: int = 1, direction_y: int = -1) -> void:
+	_suspend_updates = true
 	start_point = start
 	target_point = target
 	line_data = data
 	horizontal_direction = direction_x
 	vertical_direction = direction_y
+	_suspend_updates = false
 	_update_line()
 
 
@@ -82,34 +93,44 @@ func _update_line() -> void:
 		return
 
 	_full_path = _build_path()
+	_segment_lengths.clear()
+	_path_total_length = 0.0
+
+	for point_index in range(1, _full_path.size()):
+		var segment_length := _full_path[point_index].distance_to(_full_path[point_index - 1])
+		_segment_lengths.append(segment_length)
+		_path_total_length += segment_length
+
 	_apply_reveal()
 
 
 func _apply_reveal() -> void:
-	clear_points()
+	var revealed_points := PackedVector2Array()
 
-	if _full_path.size() < 2 or reveal >= 1.0:
-		for point in _full_path:
-			add_point(point)
+	if _full_path.is_empty():
+		points = revealed_points
 		return
 
-	var total := 0.0
-	for i in range(1, _full_path.size()):
-		total += _full_path[i].distance_to(_full_path[i - 1])
+	if _full_path.size() < 2 or reveal >= 1.0:
+		points = _full_path
+		return
 
-	var remaining := total * reveal
-	add_point(_full_path[0])
+	var remaining := _path_total_length * reveal
+	revealed_points.append(_full_path[0])
 
-	for i in range(1, _full_path.size()):
-		var segment := _full_path[i] - _full_path[i - 1]
-		var segment_length := segment.length()
+	for segment_index in _segment_lengths.size():
+		var segment := _full_path[segment_index + 1] - _full_path[segment_index]
+		var segment_length := _segment_lengths[segment_index]
 
 		if remaining >= segment_length:
-			add_point(_full_path[i])
+			revealed_points.append(_full_path[segment_index + 1])
 			remaining -= segment_length
 		else:
-			add_point(_full_path[i - 1] + segment.normalized() * remaining)
+			if segment_length > 0.0:
+				revealed_points.append(_full_path[segment_index] + segment / segment_length * remaining)
 			break
+
+	points = revealed_points
 
 
 func _build_path() -> PackedVector2Array:

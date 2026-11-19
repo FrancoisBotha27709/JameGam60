@@ -1,0 +1,110 @@
+[gd_scene format=3 uid="uid://rgseei16qvjd"]
+
+[ext_resource type="Theme" uid="uid://dap6826f78p24" path="res://Assets/theme.tres" id="1_j8r15"]
+[ext_resource type="Script" uid="uid://dyt24gm04sbg0" path="res://Data/Dialogue/talking_screen.gd" id="2_mg8qp"]
+[ext_resource type="Script" uid="uid://d0wyaxol5hj2n" path="res://Assets/lighting/LightEnvironment.gd" id="3_8wt7m"]
+[ext_resource type="PackedScene" uid="uid://1uknnfjx5e5n" path="res://Assets/Nodes/starfield.tscn" id="4_api1y"]
+[ext_resource type="Script" uid="uid://demtto3knvw5u" path="res://Assets/Nodes/Menu/hangar_backdrop.gd" id="6_8p2vt"]
+[ext_resource type="PackedScene" uid="uid://u6h4wkyfmgtt" path="res://Assets/Nodes/Menu/hangar_button.tscn" id="7_xb6u2"]
+[ext_resource type="PackedScene" uid="uid://c175c2hunmwlv" path="res://Data/Dialogue/DialoguePanel.tscn" id="8_j8r15"]
+
+[node name="TalkingScreen" type="Control" unique_id=890364093 node_paths=PackedStringArray("node_backdrop", "node_topic_label", "node_back_button", "node_dialogue_panel")]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_j8r15")
+script = ExtResource("2_mg8qp")
+node_backdrop = NodePath("Backdrop")
+node_topic_label = NodePath("Layout/Rows/TopBar/TitleBlock/TopicLabel")
+node_back_button = NodePath("Layout/Rows/TopBar/ResumeBtn")
+node_dialogue_panel = NodePath("Layout/Rows/DialoguePanel")
+
+[node name="LightEnvironment" type="Node" parent="." unique_id=1111446021]
+script = ExtResource("3_8wt7m")
+ambient = Color(0.851769, 0.8517689, 0.85176885, 1)
+sun_shadows = false
+
+[node name="Starfield" parent="." unique_id=266834187 instance=ExtResource("4_api1y")]
+layout_mode = 1
+
+[node name="Backdrop" type="Control" parent="." unique_id=704425755]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_8p2vt")
+opening_ratio = Vector2(0.755, 0.775)
+parallax_shift = Vector2(78.46, 26)
+rib_count = 6
+lane_count = 6
+pad_radius_ratio = 0.375
+pad_squash = 0.245
+
+[node name="Layout" type="MarginContainer" parent="." unique_id=1695436948]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 64
+theme_override_constants/margin_bottom = 48
+
+[node name="Rows" type="VBoxContainer" parent="Layout" unique_id=962628410]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="TopBar" type="HBoxContainer" parent="Layout/Rows" unique_id=567213506]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TitleBlock" type="VBoxContainer" parent="Layout/Rows/TopBar" unique_id=1244126063]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TagLabel" type="Label" parent="Layout/Rows/TopBar/TitleBlock" unique_id=45708294]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "// COMMS LINK //"
+
+[node name="TopicLabel" type="Label" parent="Layout/Rows/TopBar/TitleBlock" unique_id=9672176]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.96, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0.9, 1, 0.55)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/shadow_outline_size = 10
+theme_override_font_sizes/font_size = 56
+text = "TRANSMISSION"
+uppercase = true
+
+[node name="StatusLabel" type="Label" parent="Layout/Rows/TopBar/TitleBlock" unique_id=741543287]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.7, 0.8, 1)
+theme_override_font_sizes/font_size = 18
+text = "CHANNEL ENCRYPTED  //  SIGNAL STABLE"
+
+[node name="ResumeBtn" parent="Layout/Rows/TopBar" unique_id=609766690 instance=ExtResource("7_xb6u2")]
+custom_minimum_size = Vector2(640, 76)
+layout_mode = 2
+accent_color = Color(0, 0.91764706, 0.5921569, 1)
+index_text = "01"
+caption_text = "Ship selection"
+text = "Back to Menu"
+
+[node name="DialoguePanel" parent="Layout/Rows" unique_id=1354939564 instance=ExtResource("8_j8r15")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3

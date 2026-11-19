@@ -2,7 +2,6 @@ extends Control
 class_name UIContainer
 
 @export_group("Nodes", "node_")
-@export var node_debris_container : VBoxContainer
 @export var node_score_lbl : Label
 @export var node_timer_lbl : Label
 @export var node_fuel_bar : HangarProgressBar
@@ -10,7 +9,6 @@ class_name UIContainer
 @export var node_speed_lbl : Label
 @export var run_end_banner : RunEndBanner
 @export var pixels_per_meter : float = 10.0
-@export var debris_item_scene : PackedScene
 @export_subgroup("Upgrades")
 @export var node_continue_btn : HangarButton
 @export var node_menu_btn : HangarButton
@@ -36,7 +34,7 @@ func _ready() -> void:
 	_update_score(0)
 	_on_setting(&"show_speed", Settings.get_value("show_speed"))
 	Settings.changed.connect(_on_setting)
-	
+
 func _on_setting(key : String, value : Variant) -> void:
 	if key == "show_speed":
 		node_speed_lbl.visible = value
@@ -61,46 +59,32 @@ func _update_timer(time_left : float) -> void:
 	var seconds := total_seconds % 60
 	node_timer_lbl.text = "%d:%02d" % [minutes, seconds]
 
-
 func _update_score(value : int) -> void:
-	node_score_lbl.text = "Score: %d / %d" % [value, DataCollector.get_quota()]
+	node_score_lbl.text = "Score: %d   Quota: %d / %d" % [
+		value, roundi(DataCollector.quota_progress), DataCollector.get_quota()]
 
 func _on_run_started(_duration : float) -> void:
-	# run_number has just increased, so the quota shown needs refreshing
+	run_end_banner.hide_results()
 	_update_score(0)
 
-func _on_run_finished(final_score : int, breakdown : Dictionary, quota_met : bool) -> void:
-	node_debris_container.modulate.a = 1.0
+func _on_run_finished(final_score : int, _breakdown : Dictionary, quota_met : bool) -> void:
+	_quota_met = quota_met
 	_update_score(final_score)
 	node_timer_lbl.text = "QUOTA MET" if quota_met else "QUOTA MISSED"
 
-	for child in node_debris_container.get_children():
-		child.queue_free()
-
-	for tag_name in breakdown:
-		var entry : Dictionary = breakdown[tag_name]
-		if not entry.has("debris"):
-			continue
-		var debris : Debris = entry["debris"]
-		var item := debris_item_scene.instantiate() as DebrisUI
-		if item == null:
-			continue
-		node_debris_container.add_child(item)
-		item.set_data(debris, tag_name.capitalize(), entry["count"], entry["points"])
-
 	if quota_met:
-		node_continue_btn.hide()
+		run_end_banner.show_results(final_score, DataCollector.get_quota())
+		node_continue_btn.text = "UPGRADES"
 		node_menu_btn.hide()
-		upgrade_screen.open()
+		_reveal_button(node_continue_btn, 0.0)
+		node_continue_btn.focus_button()
 		return
 
-	# Failure: play the banner first, then reveal the breakdown and button
 	node_continue_btn.hide()
 	node_menu_btn.hide()
 	node_timer_lbl.hide()
 	node_score_lbl.hide()
 	node_speed_lbl.hide()
-	node_debris_container.modulate.a = 0.0
 	run_end_banner.play(DataCollector.end_reason, final_score, DataCollector.get_quota())
 	await run_end_banner.sequence_finished
 
@@ -109,7 +93,6 @@ func _on_run_finished(final_score : int, breakdown : Dictionary, quota_met : boo
 	_reveal_button(node_continue_btn, 0.0)
 	_reveal_button(node_menu_btn, MenuStyle.REVEAL_STAGGER)
 	node_continue_btn.focus_button()
-	create_tween().tween_property(node_debris_container, "modulate:a", 1.0, 0.4)
 
 func _reveal_button(button : HangarButton, delay : float) -> void:
 	button.set_reveal(0.0)
@@ -118,6 +101,12 @@ func _reveal_button(button : HangarButton, delay : float) -> void:
 		.set_delay(delay).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _on_continue_pressed() -> void:
+	if _quota_met:
+		_quota_met = false
+		run_end_banner.hide_results()
+		node_continue_btn.hide()
+		upgrade_screen.open()
+		return
 	run_end_banner.stop()
 	get_tree().paused = false
 	Engine.time_scale = 1.0

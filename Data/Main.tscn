@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://lhb62bvlu1js" path="res://Data/Particles/Scenes/star_twinkle.tscn" id="7_ovwru"]
 [ext_resource type="Script" uid="uid://c246g8oxb3qct" path="res://Data/Wrecksite/WreckReveal.gd" id="10_58m87"]
 [ext_resource type="Resource" uid="uid://dj0n7sj5yh5jf" path="res://Data/Wrecksite/Resources/Basic.tres" id="10_b1wom"]
+[ext_resource type="Script" uid="uid://p1gsqvoww5nk" path="res://Data/Player/PortalEntry.gd" id="11_82oc8"]
 [ext_resource type="Shader" uid="uid://7ll63v50m1me" path="res://Data/Mist.gdshader" id="11_a4nkv"]
 [ext_resource type="Script" uid="uid://d0wyaxol5hj2n" path="res://Assets/lighting/LightEnvironment.gd" id="11_j3rrk"]
 [ext_resource type="Script" uid="uid://dr0aotrdnswhj" path="res://Data/mist_field.gd" id="11_lqa73"]
@@ -22,7 +23,6 @@
 [ext_resource type="Script" uid="uid://c1qhnv5gfhb82" path="res://Data/Menu/DitherVignette.gd" id="14_hgh0v"]
 [ext_resource type="PackedScene" uid="uid://d178jfvy1duwh" path="res://Data/Debris/Resource/Asteroid/asteroid.tscn" id="15_2agvk"]
 [ext_resource type="Script" uid="uid://iuh4bi5j3fe" path="res://Data/Debris/Resource/Asteroid/asteroidField.gd" id="15_cshp7"]
-[ext_resource type="Script" uid="uid://c41f1t5gbhndb" path="res://Data/background.gd" id="15_f4u5s"]
 [ext_resource type="Script" uid="uid://drl42lhnl0xd3" path="res://Data/Debris/DebrisField.gd" id="16_frmus"]
 [ext_resource type="Script" uid="uid://cpoj2ilwrmakf" path="res://Data/minimap.gd" id="16_ubbbe"]
 [ext_resource type="Script" uid="uid://cd2m4ls5seipq" path="res://Assets/Nodes/Menu/hangar_plate.gd" id="18_ie3kg"]
@@ -30,7 +30,14 @@
 [ext_resource type="Shader" uid="uid://debjqjv5642eb" path="res://Data/Menu/main_menu.gdshader" id="20_82ve4"]
 [ext_resource type="PackedScene" uid="uid://37d4ekvjsc1u" path="res://Data/Menu/pause_menu.tscn" id="21_xdmp3"]
 [ext_resource type="Resource" uid="uid://n848jlg70inl" path="res://Data/Debris/Resource/Debris/Asteroid/Asteroid.tres" id="24_s1jui"]
+[ext_resource type="PackedScene" uid="uid://1uknnfjx5e5n" path="res://Assets/Nodes/starfield.tscn" id="25_pjmcf"]
 [ext_resource type="PackedScene" uid="uid://blpwn3qpi6avr" path="res://Data/Player/touch_controls.tscn" id="27_lso6g"]
+[ext_resource type="Script" uid="uid://dohdo2cf5tt5l" path="res://Data/Player/DangerTracker.gd" id="28_pjmcf"]
+[ext_resource type="PackedScene" uid="uid://c175c2hunmwlv" path="res://Data/Dialogue/DialoguePanel.tscn" id="31_ix2tt"]
+
+[sub_resource type="Resource" id="Resource_pjmcf"]
+script = ExtResource("11_82oc8")
+metadata/_custom_type_script = "uid://p1gsqvoww5nk"
 
 [sub_resource type="Resource" id="Resource_s1jui"]
 script = ExtResource("10_58m87")
@@ -156,7 +163,7 @@ shader_parameter/vignette_outer_radius = 0.85
 glow_enabled = true
 glow_bloom = 0.4
 
-[node name="Main" type="Node2D" unique_id=1309701960 node_paths=PackedStringArray("player", "cam", "minimap", "field", "debfield", "start_banner")]
+[node name="Main" type="Node2D" unique_id=1309701960 node_paths=PackedStringArray("player", "cam", "minimap", "field", "danger", "debfield", "start_banner", "dialogue_panel")]
 script = ExtResource("1_y3l5h")
 debris_amount = 1
 debris_scenes = Array[ExtResource("2_yjl1i")]([ExtResource("3_m7nvt"), ExtResource("4_ovwru"), ExtResource("5_uuyxi")])
@@ -169,13 +176,16 @@ world_size = Vector2(20000, 20000)
 player = NodePath("Player")
 cam = NodePath("Camera2D")
 minimap = NodePath("CanvasLayer/Control/Panel/Margin/Minimap")
+portal_entry = SubResource("Resource_pjmcf")
 reveal = SubResource("Resource_s1jui")
 wrecks = ExtResource("10_b1wom")
 quota_margin = 1.755
 asteroid_scene = ExtResource("15_2agvk")
 field = NodePath("AsteroidField")
+danger = NodePath("DangerTracker")
 debfield = NodePath("DebrisField")
 start_banner = NodePath("CanvasLayer2/RunStartBanner")
+dialogue_panel = NodePath("Conversation/DialoguePanel")
 
 [node name="MistLayer" type="CanvasLayer" parent="." unique_id=1288495155 node_paths=PackedStringArray("focus")]
 script = ExtResource("11_lqa73")
@@ -200,21 +210,21 @@ theme_override_constants/margin_top = 32
 theme_override_constants/margin_right = 32
 theme_override_constants/margin_bottom = 32
 
-[node name="Panel" type="PanelContainer" parent="CanvasLayer/Control"]
+[node name="Panel" type="PanelContainer" parent="CanvasLayer/Control" unique_id=1889829525]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_map")
 
-[node name="Plate" type="Control" parent="CanvasLayer/Control/Panel"]
+[node name="Plate" type="Control" parent="CanvasLayer/Control/Panel" unique_id=1349226903]
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("18_ie3kg")
 slide_reserve = 0.0
 metadata/_custom_type_script = "uid://cd2m4ls5seipq"
 
-[node name="Margin" type="MarginContainer" parent="CanvasLayer/Control/Panel"]
+[node name="Margin" type="MarginContainer" parent="CanvasLayer/Control/Panel" unique_id=608793302]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 40
@@ -234,9 +244,10 @@ background_color = Color(0.01, 0.02, 0.04, 0.55)
 [node name="Player" parent="." unique_id=1263876198 instance=ExtResource("1_ebypj")]
 position = Vector2(4, 746)
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1823881639 node_paths=PackedStringArray("follow_target", "dither")]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1823881639 node_paths=PackedStringArray("starfield", "follow_target", "dither")]
 position = Vector2(4, 746)
 script = ExtResource("2_so8ww")
+starfield = NodePath("CanvasLayer2/Starfield")
 follow_target = NodePath("../Player")
 follow_speed = 3.0
 padding = Vector2(10, 10)
@@ -263,16 +274,7 @@ metadata/_custom_type_script = "uid://c1qhnv5gfhb82"
 [node name="CanvasLayer2" type="CanvasLayer" parent="Camera2D" unique_id=481093441]
 layer = -50
 
-[node name="TextureRect" type="ColorRect" parent="Camera2D/CanvasLayer2" unique_id=1184944830 node_paths=PackedStringArray("target_camera")]
-z_index = -4096
-material = SubResource("ShaderMaterial_82ve4")
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("15_f4u5s")
-target_camera = NodePath("../..")
+[node name="Starfield" parent="Camera2D/CanvasLayer2" unique_id=266834187 instance=ExtResource("25_pjmcf")]
 
 [node name="Depot" parent="." unique_id=2101250495 instance=ExtResource("6_m7nvt")]
 position = Vector2(820, 523)
@@ -291,6 +293,11 @@ metadata/_custom_type_script = "uid://iuh4bi5j3fe"
 script = ExtResource("16_frmus")
 focus = NodePath("../Player")
 metadata/_custom_type_script = "uid://drl42lhnl0xd3"
+
+[node name="DangerTracker" type="Node" parent="." unique_id=1518644081 node_paths=PackedStringArray("field", "player")]
+script = ExtResource("28_pjmcf")
+field = NodePath("../AsteroidField")
+player = NodePath("../Player")
 
 [node name="LightEnvironment" type="Node" parent="." unique_id=763232216]
 script = ExtResource("11_j3rrk")
@@ -320,3 +327,9 @@ offset_right = 40.0
 offset_bottom = 40.0
 
 [node name="Touch_controls" parent="Control" unique_id=395572264 instance=ExtResource("27_lso6g")]
+
+[node name="Conversation" type="CanvasLayer" parent="." unique_id=778151508]
+layer = 10000
+
+[node name="DialoguePanel" parent="Conversation" unique_id=981994319 instance=ExtResource("31_ix2tt")]
+visible = false

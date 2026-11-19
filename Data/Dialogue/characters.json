@@ -1,0 +1,32 @@
+{
+	"player": {
+		"name": "Pilot",
+		"rank": "Pilot",
+		"portrait": "res://Assets/Portraits/sword n sorcery portrait asset pack 1.1/sword n sorcery portrait asset pack/Indiviual_portraits/portrait_002.svg",
+		"voice": "vo_sultry_f_loop"
+	},
+	"quartermaster_vael": {
+		"name": "QM Vael",
+		"rank": "Quartermaster",
+		"portrait": "res://Assets/Portraits/sword n sorcery portrait asset pack 1.1/sword n sorcery portrait asset pack/Indiviual_portraits/portrait_011.svg",
+		"voice": "vo_human_f_loop"
+	},
+	"aegis": {
+		"name": "AEGIS",
+		"rank": "Ship AI",
+		"portrait": "res://Assets/Portraits/sword n sorcery portrait asset pack 1.1/sword n sorcery portrait asset pack/Indiviual_portraits/portrait_005.svg",
+		"voice": "vo_human_f_loop"
+	},
+	"collect_rep": {
+		"name": "Collective Representative",
+		"rank": "Collective",
+		"portrait": "res://Assets/Portraits/sword n sorcery portrait asset pack 1.1/sword n sorcery portrait asset pack/Indiviual_portraits/portrait_016.svg",
+		"voice": "vo_ghost_0_loop"
+	},
+	"hive_rep": {
+		"name": "Hive Representative",
+		"rank": "Hive",
+		"portrait": "res://Assets/Portraits/sword n sorcery portrait asset pack 1.1/sword n sorcery portrait asset pack/Indiviual_portraits/portrait_028.svg",
+		"voice": "vo_alien_click_loop_0"
+	}
+}

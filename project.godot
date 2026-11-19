@@ -35,10 +35,12 @@ buses/default_bus_layout="uid://e4g1kpdd6ngh"
 [autoload]
 
 SignalBus="*uid://b2vf6mohq18nq"
+Market="*uid://ca0rhqy2d4vtk"
 DataCollector="*uid://bo5qcp2t01e4l"
 LightManager="*uid://cnrvqenlvnpdv"
 Settings="*uid://fapeqseurl8o"
 Audio="*uid://bv455fa7ln0qc"
+SaveGame="*uid://b2lh3527l7b83"
 
 [display]
 

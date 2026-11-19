@@ -1,8 +1,9 @@
-
 extends Node
 # DataCollector
 signal world_load_progress(fraction : float)
 signal world_ready
+signal debris_collected
+signal upgrade_queue_ready
 
 enum EndReason { QUOTA_MET, TIME_UP, FUEL_EMPTY, MELTDOWN }
 
@@ -22,6 +23,18 @@ enum GameMode {
 
 const UPGRADE_DIR := "res://Data/Upgrades/"
 const SHIP_DIR := "res://Assets/UI/Ship/Designs/"
+
+# One credit is earned per this many scored points.
+const POINTS_PER_CREDIT := 0.25
+
+# A RUN is quota to quota. A SORTIE is everything from pressing play
+# until the sortie ends (time up, fuel empty, meltdown).
+# How each stat key is merged from a finished run into the sortie totals.
+const FLIGHT_SUM : Array[String] = ["time", "distance", "debris_collected", "debris_delivered", "boost_time", "fuel_burned", "crashes"]
+const FLIGHT_MAX : Array[String] = ["peak_load", "top_speed", "peak_heat_pct"]
+const DANGER_SUM : Array[String] = ["near_misses", "boost_grazes", "squeezes", "squeeze_time", "time_above_2", "multiplier_lost"]
+const DANGER_MAX : Array[String] = ["peak_multiplier", "best_gain"]
+const DANGER_MIN : Array[String] = ["closest_gap"]
 
 var base_quota : int = 5
 var quota_growth : float = 1.5
@@ -45,10 +58,35 @@ var items_collected : int = 0
 
 # Current run score. Resets whenever a new run starts.
 var score : float = 0.0
-
+var danger_multiplier : float = 1.0
+var run_base_points : float = 0.0
+var run_bonus_points : float = 0.0
+var danger_tracker : DangerTracker
 # Persistent progress towards the next quota.
 # Excess points are carried between quota completions.
 var quota_progress : float = 0.0
+
+# Credits live in the save file; this just forwards to it.
+var credits : int:
+	get:
+		return SaveGame.credits
+	set(value):
+		SaveGame.set_credits(value)
+
+# Number of earned upgrade selections still waiting to be made.
+var pending_upgrades : int = 0
+
+# Whole-sortie totals, banked from each finished run.
+var sortie_active : bool = false
+var sortie_score : float = 0.0
+var sortie_base_points : float = 0.0
+var sortie_bonus_points : float = 0.0
+var sortie_credits : int = 0
+var sortie_by_tag : Dictionary = {}
+var sortie_flight : Dictionary = {}
+var sortie_danger : Dictionary = {}
+var sortie_new_record : bool = false
+var run_new_record : bool = false
 
 var player : Player
 var game_mode : GameMode = GameMode.TIMER_AND_FUEL
@@ -61,6 +99,9 @@ var _spawn_total : int = 0
 var _spawn_done : int = 0
 var _budget_frame : int = -1
 var _budget_start_usec : int = 0
+var _upgrade_chosen : bool = false
+var _debris_reveal_finished : bool = false
+var _first_debris_signal_emitted : bool = false
 
 var end_reason : EndReason = EndReason.TIME_UP
 
@@ -89,7 +130,6 @@ func _process(_delta : float) -> void:
 		SignalBus.emit_signal("time_updated", global_timer.time_left)
 
 
-#endregion
 #region Loading
 
 
@@ -224,6 +264,10 @@ func _apply_ship_abilities() -> void:
 #region Stats and upgrades
 
 
+func mark_debris_reveal_finished() -> void:
+	_debris_reveal_finished = true
+
+
 func get_stat(stat : Upgrade.Stat, base : float) -> float:
 	return (base + add_bonus.get(stat, 0.0)) * mult_bonus.get(stat, 1.0)
 
@@ -236,10 +280,13 @@ func apply_upgrade(upgrade : Upgrade) -> void:
 	if not is_instance_valid(upgrade):
 		return
 
+	_upgrade_chosen = true
+
 	var current_stacks := get_stacks(upgrade) + 1
 
 	stacks[upgrade] = current_stacks
 	upgrades_taken += 1
+	SaveGame.record_upgrade(upgrade)
 
 	if upgrade.effects.is_empty():
 		change_stat(upgrade.stat, upgrade.mode, upgrade.amount)
@@ -256,6 +303,16 @@ func apply_upgrade(upgrade : Upgrade) -> void:
 
 		effects.append(copy)
 		copy.on_take(current_stacks)
+
+
+func _try_emit_first_debris() -> void:
+	if _first_debris_signal_emitted:
+		return
+	if not _upgrade_chosen or not _debris_reveal_finished:
+		return
+
+	_first_debris_signal_emitted = true
+	debris_collected.emit()
 
 
 func is_stat_relevant(stat : Upgrade.Stat) -> bool:
@@ -287,15 +344,26 @@ func roll_upgrades(count : int) -> Array[Upgrade]:
 
 
 func reset_progress() -> void:
+	# Quitting mid-sortie still counts it, so bank it before anything is cleared.
+	if sortie_active:
+		_end_sortie()
+		SaveGame.save()
+	_clear_sortie()
+
 	stacks.clear()
 	add_bonus.clear()
 	mult_bonus.clear()
 	flags.clear()
 	effects.clear()
+	_upgrade_chosen = false
+	_debris_reveal_finished = false
+	_first_debris_signal_emitted = false
+	pending_upgrades = 0
 
 	run_number = 0
 	upgrades_taken = 0
 	score = 0.0
+	danger_multiplier = 1.0
 	quota_progress = 0.0
 	items_collected = 0
 	collected_by_tag.clear()
@@ -382,7 +450,49 @@ func start_next_run() -> void:
 	main.respawn_debris()
 
 
+func finish_upgrade_selection() -> void:
+	if pending_upgrades <= 0:
+		return
+
+	# The current upgrade has been selected.
+	pending_upgrades -= 1
+
+	# Check every subsequent quota using the newly applied upgrade stats.
+	# Each completed carried quota advances the run number and earns
+	# another upgrade selection, but does not start a new run.
+	while true:
+		var next_run_number := run_number + 1
+		var next_quota := roundi(
+			base_quota
+			* pow(quota_growth, maxi(next_run_number, 1) - 1)
+			* get_stat(Upgrade.Stat.QUOTA, 1.0)
+		)
+
+		if next_quota <= 0 or quota_progress < next_quota:
+			break
+
+		run_number = next_run_number
+		# A carried quota still counts as a completed run.
+		SaveGame.record_run(0)
+		quota_progress -= float(next_quota)
+		pending_upgrades += 1
+
+	# Keep the upgrade screen open for every remaining earned selection.
+	if pending_upgrades > 0:
+		upgrade_queue_ready.emit()
+		return
+
+	# Only start the next actual run after every earned selection is complete.
+	start_next_run()
+
+
 func start_run(spawn_jobs : int = 0) -> void:
+	if run_number == 0:
+		_begin_sortie()
+
+	# Save point 1 of 2: start of a run.
+	SaveGame.save()
+
 	run_number += 1
 
 	time_limit = get_stat(
@@ -393,8 +503,10 @@ func start_run(spawn_jobs : int = 0) -> void:
 	# The run score always starts at zero.
 	# Quota progress is preserved separately.
 	score = 0.0
-
+	danger_multiplier = 1.0
 	items_collected = 0
+	run_base_points = 0.0
+	run_bonus_points = 0.0
 	collected_by_tag.clear()
 
 	global_timer.stop()
@@ -430,9 +542,8 @@ func _begin_clock() -> void:
 
 	world_ready.emit()
 
-	# Important:
-	# If carried progress already satisfies the next quota,
-	# complete it immediately and award another upgrade.
+
+func check_pending_quota() -> void:
 	_check_quota.call_deferred()
 
 
@@ -493,11 +604,16 @@ func register_delivery(debris : Debris, value : int = -1) -> void:
 		points = e.on_delivery(debris, points)
 
 	# Current run score.
-	score += points
-
-	# Persistent quota progress.
+	var scored := points * danger_multiplier
+	score += scored
+	run_base_points += points
+	run_bonus_points += scored - points
 	quota_progress += points
 
+	var earned_credits := roundi(scored / POINTS_PER_CREDIT)
+	credits += earned_credits
+	sortie_credits += earned_credits
+	Market.note_credits_earned(earned_credits)
 	items_collected += 1
 
 	var tag_name : String = Debris.Tag.keys()[debris.tag]
@@ -509,7 +625,7 @@ func register_delivery(debris : Debris, value : int = -1) -> void:
 	})
 
 	entry["count"] += 1
-	entry["points"] += points
+	entry["points"] += scored
 
 	collected_by_tag[tag_name] = entry
 
@@ -520,6 +636,7 @@ func register_delivery(debris : Debris, value : int = -1) -> void:
 	SignalBus.emit_signal("score_updated", roundi(score))
 
 	_check_quota.call_deferred()
+	_try_emit_first_debris()
 
 
 func _check_quota() -> void:
@@ -535,10 +652,13 @@ func _check_quota() -> void:
 		return
 
 	# Remove only the completed quota.
-	# Everything left over carries into the next quota.
+	# Everything left over carries between quota completions.
 	quota_progress -= float(quota)
 
-	# This run is now officially a quota completion.
+	# Queue the upgrade earned by this completed quota.
+	pending_upgrades += 1
+
+	# End this run. The upgrade screen handles the queued selections.
 	_finish_run(EndReason.QUOTA_MET)
 
 
@@ -549,6 +669,7 @@ func _check_quota() -> void:
 func _on_timer_timeout() -> void:
 	if is_running:
 		_finish_run(EndReason.TIME_UP)
+
 
 func _on_fuel_depleted() -> void:
 	if not is_running or not uses_fuel():
@@ -573,9 +694,11 @@ func _on_fuel_depleted() -> void:
 
 	_finish_run(EndReason.FUEL_EMPTY, true)
 
+
 func destroy_run() -> void:
 	if is_running:
 		_finish_run(EndReason.MELTDOWN)
+
 
 func _finish_run(reason : EndReason, force : bool = false) -> void:
 	if not is_running and not force:
@@ -588,14 +711,23 @@ func _finish_run(reason : EndReason, force : bool = false) -> void:
 
 	var final_score := roundi(score)
 
+	# Bank this run into the sortie BEFORE the trackers get reset for the next run.
+	_bank_run(final_score)
+
 	if uses_timer():
 		SignalBus.emit_signal("time_updated", 0.0)
 
-	# Only an actual quota completion resets the depot.
 	if reason == EndReason.QUOTA_MET:
+		# Only an actual quota completion resets the depot.
 		for depot in get_tree().get_nodes_in_group("Depot"):
 			if depot is Depot:
 				depot.reset_depot()
+	else:
+		_end_sortie()
+
+	# A big payout devalues credits, then save point 2 of 2: end of a run.
+	Market.settle_run()
+	SaveGame.save()
 
 	get_tree().paused = true
 
@@ -607,6 +739,81 @@ func _finish_run(reason : EndReason, force : bool = false) -> void:
 		collected_by_tag.duplicate(true),
 		reason == EndReason.QUOTA_MET
 	)
+
+
+#endregion
+#region Sorties
+
+
+func _begin_sortie() -> void:
+	_clear_sortie()
+	sortie_active = true
+	SaveGame.record_sortie_start(get_selected_ship())
+
+
+func _clear_sortie() -> void:
+	sortie_active = false
+	sortie_score = 0.0
+	sortie_base_points = 0.0
+	sortie_bonus_points = 0.0
+	sortie_credits = 0
+	sortie_by_tag.clear()
+	sortie_flight = {}
+	sortie_danger = {"peak_multiplier": 1.0}
+	sortie_new_record = false
+	run_new_record = false
+
+
+## Adds the finished run's score, cargo, flight and danger stats to the sortie totals.
+func _bank_run(final_score : int) -> void:
+	run_new_record = SaveGame.record_run(final_score)
+
+	sortie_score += score
+	sortie_base_points += run_base_points
+	sortie_bonus_points += run_bonus_points
+
+	for tag_name in collected_by_tag:
+		var run_entry : Dictionary = collected_by_tag[tag_name]
+		var total : Dictionary = sortie_by_tag.get(tag_name, {
+			"count": 0, "points": 0.0, "debris": run_entry.debris,
+		})
+		total.count += run_entry.count
+		total.points += run_entry.points
+		sortie_by_tag[tag_name] = total
+
+	var run_flight : Dictionary = player.get_summary() if is_instance_valid(player) else {}
+	var run_danger : Dictionary = danger_tracker.stats if is_instance_valid(danger_tracker) else {}
+
+	# Average speed has to be time-weighted before "time" is summed.
+	var previous_time : float = sortie_flight.get("time", 0.0)
+	var run_time : float = run_flight.get("time", 0.0)
+	if previous_time + run_time > 0.0:
+		sortie_flight["avg_speed"] = (
+			sortie_flight.get("avg_speed", 0.0) * previous_time
+			+ run_flight.get("avg_speed", 0.0) * run_time
+		) / (previous_time + run_time)
+
+	_merge_stats(sortie_flight, run_flight, FLIGHT_SUM, FLIGHT_MAX, [])
+	_merge_stats(sortie_danger, run_danger, DANGER_SUM, DANGER_MAX, DANGER_MIN)
+
+
+## Folds one run's stats into the totals: summed, highest-wins, or lowest-wins per key.
+func _merge_stats(total : Dictionary, run : Dictionary, sums : Array, maxes : Array, mins : Array) -> void:
+	for key in sums:
+		total[key] = total.get(key, 0) + run.get(key, 0)
+	for key in maxes:
+		total[key] = maxf(total.get(key, 0.0), run.get(key, 0.0))
+	for key in mins:
+		total[key] = minf(total.get(key, INF), run.get(key, INF))
+
+
+func _end_sortie() -> void:
+	if not sortie_active:
+		return
+
+	sortie_active = false
+	sortie_new_record = SaveGame.record_sortie_end(roundi(sortie_score), run_number)
+
 
 #endregion
 #region Game modes
@@ -624,6 +831,48 @@ func uses_fuel() -> bool:
 		game_mode == GameMode.TIMER_AND_FUEL
 		or game_mode == GameMode.FUEL_ONLY
 	)
+
+
+#endregion
+#region Report
+
+
+func _tag_rows(source : Dictionary) -> Array:
+	var tags : Array = []
+	for tag_name in source:
+		var entry : Dictionary = source[tag_name]
+		tags.append({
+			name = String(tag_name).capitalize(), count = entry.count, points = entry.points,
+			mult = TAG_MULTIPLIERS.get(entry.debris.tag, 1.0),
+		})
+	return tags
+
+
+## Run fields describe the run that just ended. Sortie fields (including flight
+## and danger) describe the whole sortie so far.
+func build_report() -> Dictionary:
+	return {
+		run_number = run_number,
+		quota_met = end_reason == EndReason.QUOTA_MET,
+		sortie_over = end_reason != EndReason.QUOTA_MET,
+
+		# This run only
+		score = score, quota = get_quota(), quota_progress = quota_progress,
+		base_points = run_base_points, bonus_points = run_bonus_points,
+		tags = _tag_rows(collected_by_tag),
+		run_new_record = run_new_record,
+
+		# Whole sortie
+		sortie_score = sortie_score,
+		sortie_base_points = sortie_base_points,
+		sortie_bonus_points = sortie_bonus_points,
+		sortie_credits = sortie_credits,
+		sortie_tags = _tag_rows(sortie_by_tag),
+		sortie_new_record = sortie_new_record,
+		best_sortie_score = SaveGame.best_sortie_score,
+		flight = sortie_flight.duplicate(),
+		danger = sortie_danger.duplicate(),
+	}
 
 
 #endregion

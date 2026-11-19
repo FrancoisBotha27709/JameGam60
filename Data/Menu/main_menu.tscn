@@ -3,95 +3,16 @@
 [ext_resource type="Theme" uid="uid://dap6826f78p24" path="res://Assets/theme.tres" id="1_theme"]
 [ext_resource type="Script" uid="uid://deslb1x1h7g58" path="res://Data/Menu/main_menu.gd" id="2_menu"]
 [ext_resource type="PackedScene" uid="uid://cvkpk14dqnyt" path="res://Data/Menu/LoadingScreen.tscn" id="3_game"]
+[ext_resource type="PackedScene" uid="uid://1uknnfjx5e5n" path="res://Assets/Nodes/starfield.tscn" id="4_jm3ld"]
 [ext_resource type="PackedScene" uid="uid://italmpyxktyx" path="res://Data/Player/sprite_container.tscn" id="4_ship"]
 [ext_resource type="Shader" uid="uid://camknpyslfl20" path="res://Assets/UI/Ship/ship_dissolve.gdshader" id="5_dissolve"]
 [ext_resource type="Script" uid="uid://d0wyaxol5hj2n" path="res://Assets/lighting/LightEnvironment.gd" id="6_light"]
-[ext_resource type="Texture2D" uid="uid://ckd4pnvxe8002" path="res://icon.svg" id="7_icon"]
-[ext_resource type="Shader" uid="uid://debjqjv5642eb" path="res://Data/Menu/main_menu.gdshader" id="8_starfield"]
 [ext_resource type="PackedScene" uid="uid://dvknivganafji" path="res://Data/Menu/TutorialPopup.tscn" id="9_tutorial"]
 [ext_resource type="Script" uid="uid://cjs0m0kluqqk" path="res://Assets/Nodes/Audio/AudioTrigger.gd" id="10_audio"]
 [ext_resource type="Script" uid="uid://demtto3knvw5u" path="res://Assets/Nodes/Menu/hangar_backdrop.gd" id="11_backdrop"]
-[ext_resource type="PackedScene" path="res://Assets/Nodes/Menu/hangar_button.tscn" id="12_button"]
+[ext_resource type="PackedScene" uid="uid://u6h4wkyfmgtt" path="res://Assets/Nodes/Menu/hangar_button.tscn" id="12_button"]
 [ext_resource type="Script" uid="uid://yryxog222lnx" path="res://Data/Menu/QuickSettings.gd" id="13_quick"]
 [ext_resource type="PackedScene" path="res://Assets/Nodes/Menu/hangar_option_button.tscn" id="14_option"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_starfield"]
-shader = ExtResource("8_starfield")
-shader_parameter/sky_brightness = 1.0
-shader_parameter/palette = 2
-shader_parameter/camera_position = Vector2(0, 0)
-shader_parameter/view_height_world = 1080.0
-shader_parameter/camera_influence = 0.6
-shader_parameter/ambient_motion = 1.0
-shader_parameter/background_color = Color(0.01, 0.01, 0.05, 1)
-shader_parameter/cool_star_color = Color(0.7, 0.8, 1, 1)
-shader_parameter/warm_star_color = Color(1, 0.9, 0.7, 1)
-shader_parameter/line_color = Color(0.6, 0.75, 1, 1)
-shader_parameter/pixel_size = 2.0
-shader_parameter/star_levels = 8
-shader_parameter/layer_count = 4
-shader_parameter/far_cell_count = 30.0
-shader_parameter/near_cell_count = 8.0
-shader_parameter/far_drift_scale = 0.2
-shader_parameter/drift_velocity = Vector2(0.015, 0.006)
-shader_parameter/sway_amplitude = 0.03
-shader_parameter/sway_speed = 0.15
-shader_parameter/star_density = 0.227
-shader_parameter/min_star_radius = 0.03
-shader_parameter/max_star_radius = 0.12
-shader_parameter/star_wobble_amount = 0.05
-shader_parameter/star_wobble_speed = 0.6
-shader_parameter/twinkle_speed = 2.5
-shader_parameter/twinkle_speed_variation = 0.6
-shader_parameter/twinkle_depth = 0.5
-shader_parameter/constellation_period = 8.0
-shader_parameter/constellation_chance = 0.02
-shader_parameter/constellation_glow_strength = 0.7
-shader_parameter/line_brightness = 0.5
-shader_parameter/line_half_width_pixels = 0.5
-shader_parameter/max_line_length = 2.0
-shader_parameter/flare_strength = 0.9
-shader_parameter/flare_size_threshold = 0.8
-shader_parameter/mist_color_a = Color(0.25, 0.1, 0.5, 1)
-shader_parameter/mist_color_b = Color(0.06, 0.3, 0.55, 1)
-shader_parameter/mist_highlight_color = Color(0.95, 0.42, 0.62, 1)
-shader_parameter/mist_highlight_amount = 0.7
-shader_parameter/mist_octaves = 5
-shader_parameter/mist_threshold = 0.42
-shader_parameter/mist_softness = 0.32
-shader_parameter/mist_warp_strength = 1.6
-shader_parameter/mist_flow_speed = 0.025
-shader_parameter/mist_breathing = 0.15
-shader_parameter/mist_levels = 5
-shader_parameter/far_mist_scale = 2.2
-shader_parameter/far_mist_parallax = 0.06
-shader_parameter/far_mist_intensity = 0.55
-shader_parameter/near_mist_scale = 3.4
-shader_parameter/near_mist_parallax = 0.35
-shader_parameter/near_mist_intensity = 0.485
-shader_parameter/dust_color = Color(0.55, 0.45, 0.75, 1)
-shader_parameter/dust_strength = 1.0
-shader_parameter/dust_haze_strength = 0.037
-shader_parameter/dust_star_density = 0.015
-shader_parameter/band_angle = 0.3564
-shader_parameter/band_center = Vector2(0.9, 0.5)
-shader_parameter/band_width = 0.082
-shader_parameter/band_ripple = 1.0
-shader_parameter/dust_parallax = 0.291
-shader_parameter/band_repeat_distance = 3.0
-shader_parameter/shooting_star_color = Color(0.85, 0.93, 1, 1)
-shader_parameter/shooting_star_slots = 4
-shader_parameter/shooting_star_period = 10.0
-shader_parameter/shooting_star_duration = 1.4
-shader_parameter/shooting_star_chance = 0.8
-shader_parameter/shooting_star_travel = 0.6
-shader_parameter/shooting_star_trail_length = 0.15
-shader_parameter/horizon_color = Color(0.1, 0.06, 0.24, 1)
-shader_parameter/horizon_strength = 0.5
-shader_parameter/horizon_falloff = 2.8
-shader_parameter/vignette_strength = 0.6
-shader_parameter/vignette_inner_radius = 0.3
-shader_parameter/vignette_outer_radius = 0.85
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_dissolve"]
 shader = ExtResource("5_dissolve")
@@ -129,16 +50,8 @@ ship_index_label = NodePath("Layout/Rows/BottomBar/ShipSelector/ShipInfo/ShipInd
 ship_pips = NodePath("Layout/Rows/BottomBar/ShipSelector/ShipInfo/ShipPips")
 focus_on_open = NodePath("Layout/Rows/Body/MenuColumn/PlayButton")
 
-[node name="Starfield" type="TextureRect" parent="." unique_id=1309649277]
-material = SubResource("ShaderMaterial_starfield")
+[node name="Starfield" parent="." unique_id=266834187 instance=ExtResource("4_jm3ld")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("7_icon")
 
 [node name="Backdrop" type="Control" parent="." unique_id=1031438819]
 layout_mode = 1
@@ -221,16 +134,12 @@ size_flags_vertical = 3
 [node name="MenuColumn" type="VBoxContainer" parent="Layout/Rows/Body" unique_id=320683797]
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
-size_flags_vertical = 4
 theme_override_constants/separation = 12
 
 [node name="PlayButton" parent="Layout/Rows/Body/MenuColumn" unique_id=1655120418 groups=["menu_reveal"] instance=ExtResource("12_button")]
 custom_minimum_size = Vector2(460, 76)
 layout_mode = 2
-plate_style = 0
-accent_color = Color(0.3, 0.85, 1, 1)
-slant = 18.0
-hover_slide = 22.0
+accent_color = Color(1.540184e-06, 0.9171409, 0.59222, 1)
 index_text = "01"
 caption_text = "Deploy selected vessel"
 text = "LAUNCH"
@@ -238,10 +147,6 @@ text = "LAUNCH"
 [node name="TutorialButton" parent="Layout/Rows/Body/MenuColumn" unique_id=1284277680 groups=["menu_reveal"] instance=ExtResource("12_button")]
 custom_minimum_size = Vector2(460, 76)
 layout_mode = 2
-plate_style = 0
-accent_color = Color(0.3, 0.85, 1, 1)
-slant = 18.0
-hover_slide = 22.0
 index_text = "02"
 caption_text = "Flight manual and controls"
 text = "BRIEFING"
@@ -249,10 +154,6 @@ text = "BRIEFING"
 [node name="OptionsButton" parent="Layout/Rows/Body/MenuColumn" unique_id=924709563 groups=["menu_reveal"] instance=ExtResource("12_button")]
 custom_minimum_size = Vector2(460, 76)
 layout_mode = 2
-plate_style = 0
-accent_color = Color(0.3, 0.85, 1, 1)
-slant = 18.0
-hover_slide = 22.0
 index_text = "03"
 caption_text = "Video, audio, gameplay"
 text = "SYSTEMS"
@@ -260,10 +161,7 @@ text = "SYSTEMS"
 [node name="QuitButton" parent="Layout/Rows/Body/MenuColumn" unique_id=1972658963 groups=["menu_reveal"] instance=ExtResource("12_button")]
 custom_minimum_size = Vector2(460, 76)
 layout_mode = 2
-plate_style = 0
 accent_color = Color(1, 0.35, 0.4, 1)
-slant = 18.0
-hover_slide = 22.0
 index_text = "04"
 caption_text = "Exit to desktop"
 text = "POWER DOWN"
@@ -274,54 +172,50 @@ theme_override_colors/font_color = Color(0.55, 0.7, 0.8, 0.7)
 theme_override_font_sizes/font_size = 14
 text = "UP / DOWN  NAVIGATE        LEFT / RIGHT  SELECT SHIP"
 
-[node name="BodySpacer" type="Control" parent="Layout/Rows/Body" unique_id=1295602742]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="QuickSettingsPanel" type="VBoxContainer" parent="Layout/Rows/Body"]
+[node name="QuickSettingsPanel" type="VBoxContainer" parent="Layout/Rows/Body/MenuColumn" unique_id=131160690]
 custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
-size_flags_vertical = 0
 theme_override_constants/separation = 12
 
-[node name="QuickSettingsTag" type="Label" parent="Layout/Rows/Body/QuickSettingsPanel" groups=["menu_reveal"]]
+[node name="QuickSettingsTag" type="Label" parent="Layout/Rows/Body/MenuColumn/QuickSettingsPanel" unique_id=1206424730 groups=["menu_reveal"]]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
 theme_override_font_sizes/font_size = 18
 text = "// QUICK SETTINGS"
 
-[node name="QuickSettings" type="VBoxContainer" parent="Layout/Rows/Body/QuickSettingsPanel"]
+[node name="QuickSettings" type="VBoxContainer" parent="Layout/Rows/Body/MenuColumn/QuickSettingsPanel" unique_id=1244915268]
 layout_mode = 2
 theme_override_constants/separation = 12
 script = ExtResource("13_quick")
 keys = Array[String](["game_mode", "difficulty", "controls"])
 
-[node name="OptionButton1" parent="Layout/Rows/Body/QuickSettingsPanel/QuickSettings" groups=["menu_reveal"] instance=ExtResource("14_option")]
+[node name="OptionButton1" parent="Layout/Rows/Body/MenuColumn/QuickSettingsPanel/QuickSettings" unique_id=576982080 groups=["menu_reveal"] instance=ExtResource("14_option")]
 custom_minimum_size = Vector2(520, 76)
 layout_mode = 2
-plate_style = 0
-accent_color = Color(0.3, 0.85, 1, 1)
-slant = 18.0
-hover_slide = 22.0
+options = Array[String]([])
+selected_index = 0
+wrap_selection = true
 value_zone_width = 220.0
 
-[node name="OptionButton2" parent="Layout/Rows/Body/QuickSettingsPanel/QuickSettings" groups=["menu_reveal"] instance=ExtResource("14_option")]
+[node name="OptionButton2" parent="Layout/Rows/Body/MenuColumn/QuickSettingsPanel/QuickSettings" unique_id=1420366930 groups=["menu_reveal"] instance=ExtResource("14_option")]
 custom_minimum_size = Vector2(520, 76)
 layout_mode = 2
-plate_style = 0
-accent_color = Color(0.3, 0.85, 1, 1)
-slant = 18.0
-hover_slide = 22.0
+options = Array[String]([])
+selected_index = 0
+wrap_selection = true
 value_zone_width = 220.0
 
-[node name="OptionButton3" parent="Layout/Rows/Body/QuickSettingsPanel/QuickSettings" groups=["menu_reveal"] instance=ExtResource("14_option")]
+[node name="OptionButton3" parent="Layout/Rows/Body/MenuColumn/QuickSettingsPanel/QuickSettings" unique_id=1994162985 groups=["menu_reveal"] instance=ExtResource("14_option")]
 custom_minimum_size = Vector2(520, 76)
 layout_mode = 2
-plate_style = 0
-accent_color = Color(0.3, 0.85, 1, 1)
-slant = 18.0
-hover_slide = 22.0
+options = Array[String]([])
+selected_index = 0
+wrap_selection = true
 value_zone_width = 220.0
+
+[node name="BodySpacer" type="Control" parent="Layout/Rows/Body" unique_id=1295602742]
+layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="BottomBar" type="HBoxContainer" parent="Layout/Rows" unique_id=1435680406]
 layout_mode = 2
@@ -341,11 +235,7 @@ custom_minimum_size = Vector2(72, 96)
 layout_mode = 2
 size_flags_vertical = 4
 plate_style = 1
-accent_color = Color(0.3, 0.85, 1, 1)
-slant = 18.0
 hover_slide = 10.0
-index_text = ""
-caption_text = ""
 
 [node name="ShipInfo" type="VBoxContainer" parent="Layout/Rows/BottomBar/ShipSelector" unique_id=46080303]
 custom_minimum_size = Vector2(360, 0)
@@ -415,11 +305,7 @@ custom_minimum_size = Vector2(72, 96)
 layout_mode = 2
 size_flags_vertical = 4
 plate_style = 2
-accent_color = Color(0.3, 0.85, 1, 1)
-slant = 18.0
 hover_slide = 10.0
-index_text = ""
-caption_text = ""
 
 [node name="TutorialPopup" parent="." unique_id=449693550 instance=ExtResource("9_tutorial")]
 visible = false
@@ -438,3 +324,13 @@ signal_name = "ship_switched"
 source = NodePath("..")
 positional = false
 volume_db = -24.0
+
+[node name="AudioTrigger" type="Node" parent="." unique_id=45594825]
+script = ExtResource("10_audio")
+sound = "Hangar_ambience"
+bus = "UI"
+event = 4
+signal_name = "menu_open"
+stop_signal_name = "menu_left"
+source = NodePath("..")
+metadata/_custom_type_script = "uid://cjs0m0kluqqk"

@@ -1,0 +1,94 @@
+[gd_scene format=3 uid="uid://1uknnfjx5e5n"]
+
+[ext_resource type="Shader" uid="uid://debjqjv5642eb" path="res://Data/Menu/main_menu.gdshader" id="1_vtkxe"]
+[ext_resource type="Texture2D" uid="uid://ckd4pnvxe8002" path="res://icon.svg" id="2_blga7"]
+[ext_resource type="Script" uid="uid://c0solibs7t1el" path="res://Assets/Nodes/starfield.gd" id="3_blga7"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_starfield"]
+shader = ExtResource("1_vtkxe")
+shader_parameter/sky_brightness = 1.0
+shader_parameter/palette = 2
+shader_parameter/camera_position = Vector2(0, 0)
+shader_parameter/view_height_world = 1080.0
+shader_parameter/camera_influence = 0.6
+shader_parameter/ambient_motion = 1.0
+shader_parameter/background_color = Color(0.01, 0.01, 0.05, 1)
+shader_parameter/cool_star_color = Color(0.7, 0.8, 1, 1)
+shader_parameter/warm_star_color = Color(1, 0.9, 0.7, 1)
+shader_parameter/line_color = Color(0.6, 0.75, 1, 1)
+shader_parameter/pixel_size = 2.0
+shader_parameter/star_levels = 8
+shader_parameter/layer_count = 4
+shader_parameter/far_cell_count = 30.0
+shader_parameter/near_cell_count = 8.0
+shader_parameter/far_drift_scale = 0.2
+shader_parameter/drift_velocity = Vector2(0.015, 0.006)
+shader_parameter/sway_amplitude = 0.03
+shader_parameter/sway_speed = 0.15
+shader_parameter/star_density = 0.227
+shader_parameter/min_star_radius = 0.03
+shader_parameter/max_star_radius = 0.12
+shader_parameter/star_wobble_amount = 0.05
+shader_parameter/star_wobble_speed = 0.6
+shader_parameter/twinkle_speed = 2.5
+shader_parameter/twinkle_speed_variation = 0.6
+shader_parameter/twinkle_depth = 0.5
+shader_parameter/constellation_period = 8.0
+shader_parameter/constellation_chance = 0.02
+shader_parameter/constellation_glow_strength = 0.7
+shader_parameter/line_brightness = 0.5
+shader_parameter/line_half_width_pixels = 0.5
+shader_parameter/max_line_length = 2.0
+shader_parameter/flare_strength = 0.9
+shader_parameter/flare_size_threshold = 0.8
+shader_parameter/mist_color_a = Color(0.25, 0.1, 0.5, 1)
+shader_parameter/mist_color_b = Color(0.06, 0.3, 0.55, 1)
+shader_parameter/mist_highlight_color = Color(0.95, 0.42, 0.62, 1)
+shader_parameter/mist_highlight_amount = 0.7
+shader_parameter/mist_octaves = 5
+shader_parameter/mist_threshold = 0.42
+shader_parameter/mist_softness = 0.32
+shader_parameter/mist_warp_strength = 1.6
+shader_parameter/mist_flow_speed = 0.025
+shader_parameter/mist_breathing = 0.15
+shader_parameter/mist_levels = 5
+shader_parameter/far_mist_scale = 2.2
+shader_parameter/far_mist_parallax = 0.06
+shader_parameter/far_mist_intensity = 0.55
+shader_parameter/near_mist_scale = 3.4
+shader_parameter/near_mist_parallax = 0.35
+shader_parameter/near_mist_intensity = 0.485
+shader_parameter/dust_color = Color(0.55, 0.45, 0.75, 1)
+shader_parameter/dust_strength = 1.0
+shader_parameter/dust_haze_strength = 0.037
+shader_parameter/dust_star_density = 0.015
+shader_parameter/band_angle = 0.3564
+shader_parameter/band_center = Vector2(0.9, 0.5)
+shader_parameter/band_width = 0.082
+shader_parameter/band_ripple = 1.0
+shader_parameter/dust_parallax = 0.291
+shader_parameter/band_repeat_distance = 3.0
+shader_parameter/shooting_star_color = Color(0.85, 0.93, 1, 1)
+shader_parameter/shooting_star_slots = 4
+shader_parameter/shooting_star_period = 10.0
+shader_parameter/shooting_star_duration = 1.4
+shader_parameter/shooting_star_chance = 0.8
+shader_parameter/shooting_star_travel = 0.6
+shader_parameter/shooting_star_trail_length = 0.15
+shader_parameter/horizon_color = Color(0.1, 0.06, 0.24, 1)
+shader_parameter/horizon_strength = 0.5
+shader_parameter/horizon_falloff = 2.8
+shader_parameter/vignette_strength = 0.6
+shader_parameter/vignette_inner_radius = 0.3
+shader_parameter/vignette_outer_radius = 0.85
+
+[node name="Starfield" type="TextureRect" unique_id=266834187]
+material = SubResource("ShaderMaterial_starfield")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_blga7")
+script = ExtResource("3_blga7")

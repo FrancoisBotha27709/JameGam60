@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://u6h4wkyfmgtt"]
 
 [ext_resource type="PackedScene" uid="uid://225m7a2jyn8r" path="res://Assets/Nodes/better_button.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://0ybqlbrtchy" path="res://Assets/Nodes/Menu/hangar_button.gd" id="2_script"]
@@ -6,19 +6,25 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_hidden"]
 
-[node name="HangarButton" node_paths=PackedStringArray("node_plate", "node_content", "node_index_label", "node_caption_label") instance=ExtResource("1_base")]
+[node name="HangarButton" unique_id=609766690 node_paths=PackedStringArray("node_plate", "node_content", "node_index_label", "node_caption_label") instance=ExtResource("1_base")]
 script = ExtResource("2_script")
 node_plate = NodePath("Plate")
 node_content = NodePath("HBoxContainer")
 node_index_label = NodePath("HBoxContainer/Control/IndexLabel")
 node_caption_label = NodePath("HBoxContainer/Control/CaptionLabel")
+plate_style = 0
+accent_color = Color(0.3, 0.85, 1, 1)
+slant = 18.0
+hover_slide = 22.0
+index_text = ""
+caption_text = ""
 hover_scale = 1.02
 press_scale = 0.98
 punch_scale = 1.04
 hover_tint = Color(1.15, 1.15, 1.15, 1)
 slide_px = 0.0
 
-[node name="Plate" type="Control" parent="." index="0"]
+[node name="Plate" type="Control" parent="." index="0" unique_id=796740076]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,39 +34,36 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3_plate")
 
-[node name="LeftTexture" parent="HBoxContainer" index="0"]
+[node name="LeftTexture" parent="HBoxContainer" parent_id_path=PackedInt32Array(1657227851) index="0" unique_id=1050901166]
 custom_minimum_size = Vector2(0, 0)
 
-[node name="RightTexture" parent="HBoxContainer" index="2"]
-custom_minimum_size = Vector2(0, 0)
-
-[node name="Button" parent="HBoxContainer/Control" index="0"]
+[node name="Button" parent="HBoxContainer/Control" parent_id_path=PackedInt32Array(1028046267) index="0" unique_id=195598314]
 theme_override_styles/normal = SubResource("StyleBoxEmpty_hidden")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_hidden")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_hidden")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_hidden")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_hidden")
 theme_override_styles/disabled = SubResource("StyleBoxEmpty_hidden")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_hidden")
-theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_hidden")
 
-[node name="RichTextLabel" parent="HBoxContainer/Control" index="1"]
+[node name="RichTextLabel" parent="HBoxContainer/Control" parent_id_path=PackedInt32Array(1028046267) index="1" unique_id=24974045]
 offset_left = 78.0
 offset_top = 12.0
 theme_override_colors/default_color = Color(0.88, 0.96, 1, 1)
 theme_override_font_sizes/normal_font_size = 30
 autowrap_mode = 0
 
-[node name="IndexLabel" type="Label" parent="HBoxContainer/Control" index="2"]
+[node name="IndexLabel" type="Label" parent="HBoxContainer/Control" parent_id_path=PackedInt32Array(1028046267) index="2" unique_id=439269371]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 34.0
-offset_top = -10.0
-offset_right = 74.0
-offset_bottom = 10.0
+offset_left = 42.0
+offset_top = 1.0
+offset_right = 82.0
+offset_bottom = 21.0
 theme_override_font_sizes/font_size = 14
 
-[node name="CaptionLabel" type="Label" parent="HBoxContainer/Control" index="3"]
+[node name="CaptionLabel" type="Label" parent="HBoxContainer/Control" parent_id_path=PackedInt32Array(1028046267) index="3" unique_id=5435742]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -70,3 +73,6 @@ offset_bottom = 70.0
 theme_override_colors/font_color = Color(0.55, 0.7, 0.8, 1)
 theme_override_font_sizes/font_size = 14
 uppercase = true
+
+[node name="RightTexture" parent="HBoxContainer" parent_id_path=PackedInt32Array(1657227851) index="2" unique_id=1478314421]
+custom_minimum_size = Vector2(0, 0)

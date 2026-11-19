@@ -32,11 +32,13 @@ const MOTE_SEED := 7
 @export var pad_radius_ratio := 0.26
 @export var pad_squash := 0.26
 @export var mote_count := 28
+@export_range(15.0, 60.0, 1.0) var redraw_rate := 30.0
 
 var focal_point := Vector2.ZERO
 var parallax := Vector2.ZERO
 
 var _elapsed_seconds := 0.0
+var _redraw_accumulator := 0.0
 var _pulse_boost := 0.0
 var _outer_rect := Rect2()
 var _inner_rect := Rect2()
@@ -53,10 +55,16 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_elapsed_seconds += delta
 	_pulse_boost = move_toward(_pulse_boost, 0.0, delta * PULSE_BOOST_DECAY)
-	queue_redraw()
+	_redraw_accumulator += delta
+
+	var redraw_interval := 1.0 / maxf(redraw_rate, 1.0)
+	if _redraw_accumulator >= redraw_interval:
+		_redraw_accumulator = fposmod(_redraw_accumulator, redraw_interval)
+		queue_redraw()
 
 func trigger_pulse() -> void:
 	_pulse_boost = 1.0
+	queue_redraw()
 #endregion
 
 #region Drawing

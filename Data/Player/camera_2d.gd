@@ -3,6 +3,8 @@ class_name Cam
 
 const IMPACT_PHOTOSENSITIVE_VIGNETTE_SCALE := 0.35
 
+@export var starfield : Starfield
+@export var star_field_brightness : float = 0.4
 @export var follow_target : Node2D
 @export var follow_speed : float = 5.0
 @export var max_history : int = 2
@@ -61,9 +63,16 @@ func _ready() -> void:
 	_smooth_zoom = zoom
 	if follow_target:
 		global_position = follow_target.global_position
+	_apply_starfield_brightness()
 	SignalBus.fuel_depleted.connect(shake)
 	SignalBus.update_heat.connect(_on_update_heat)
 	dither.intensity = 0.0
+
+func _apply_starfield_brightness() -> void:
+	if not is_instance_valid(starfield):
+		push_warning("Cam: starfield is not assigned or was freed.")
+		return
+	starfield.set_brightness(star_field_brightness)
 
 func _process(delta : float) -> void:
 	var strength : float = maxf(maxf(_burst_strength, _heat_strength), _rumble_strength) * Settings.shake_scale()

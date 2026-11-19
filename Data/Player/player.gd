@@ -245,6 +245,12 @@ func _ready() -> void:
 			effect.play_mode = FXPlayer.PlayMode.LOOP
 			effect.stop()
 
+func on_conversation_started() -> void:
+	is_talking = true
+
+func on_conversation_finished() -> void:
+	is_talking = false
+
 func stat(stat_name : StringName) -> Variant:
 	return _stats[stat_name]
 
@@ -324,6 +330,9 @@ func _connect_signals() -> void:
 	crashed.connect(run_stats.record_crash)
 
 func _physics_process(delta : float) -> void:
+	if is_talking:
+		return
+
 	DataCollector.physics_hooks(self, delta)
 	_update_rotation(delta)
 	state_machine.physics_update(delta)

@@ -1,3 +1,4 @@
+
 extends Control
 class_name UpgradeScreen
 
@@ -53,25 +54,34 @@ var _calm : bool = false
 var _shake : float = 0.0
 var _session_id : int = 0
 
+
 func _ready() -> void:
 	hide()
 	position = Vector2.ZERO
 	resized.connect(_update_focal_point)
+
+	if not DataCollector.upgrade_queue_ready.is_connected(open):
+		DataCollector.upgrade_queue_ready.connect(open)
+
 	_update_focal_point()
+
 
 func _update_focal_point() -> void:
 	if node_backdrop:
 		node_backdrop.focal_point = size * 0.5
+
 
 func _muffle_music() -> void:
 	var player := DataCollector.player as Player
 	if is_instance_valid(player):
 		player.muffle_music()
 
+
 func _restore_music() -> void:
 	var player := DataCollector.player as Player
 	if is_instance_valid(player):
 		player.restore_music()
+
 
 func open() -> void:
 	if not _nodes_valid():
@@ -88,15 +98,13 @@ func open() -> void:
 
 	if card_scene == null:
 		push_error("UpgradeScreen: card_scene has not been assigned.")
+		DataCollector.finish_upgrade_selection()
 		return
 
 	var options := DataCollector.roll_upgrades(card_count)
 
 	if options.is_empty():
-		if DataCollector.upgrade_pool.is_empty():
-			return
-
-		DataCollector.start_next_run()
+		DataCollector.finish_upgrade_selection()
 		return
 
 	var cards : Array[UpgradeCard] = []
@@ -122,6 +130,7 @@ func open() -> void:
 
 	if cards.is_empty():
 		push_error("UpgradeScreen: no valid upgrade cards could be created.")
+		DataCollector.finish_upgrade_selection()
 		return
 
 	_calm = Settings.photosensitive()
@@ -152,6 +161,7 @@ func open() -> void:
 	node_title.pivot_offset = Vector2(0.0, node_title.size.y / 2.0)
 
 	_play_intro(cards, session_id)
+
 
 func _play_intro(cards : Array[UpgradeCard], session_id : int) -> void:
 	_tween = create_tween()
@@ -197,6 +207,7 @@ func _play_intro(cards : Array[UpgradeCard], session_id : int) -> void:
 
 	_reveal_cards(cards, session_id)
 
+
 func _reveal_cards(cards : Array[UpgradeCard], session_id : int) -> void:
 	var reveal_tween := create_tween().set_parallel(true)
 	_tween = reveal_tween
@@ -221,9 +232,11 @@ func _reveal_cards(cards : Array[UpgradeCard], session_id : int) -> void:
 
 	_unlock_cards()
 
+
 func _slam() -> void:
 	if not _calm and is_instance_valid(node_backdrop):
 		node_backdrop.trigger_pulse()
+
 
 func _do_shake(amount : float) -> void:
 	if _calm:
@@ -235,6 +248,7 @@ func _do_shake(amount : float) -> void:
 		randf_range(-1.0, 1.0)
 	) * _shake * amount
 
+
 func _unlock_cards() -> void:
 	if not is_instance_valid(node_card_container):
 		return
@@ -244,6 +258,7 @@ func _unlock_cards() -> void:
 
 		if is_instance_valid(card):
 			card.unlock()
+
 
 func _on_picked(upgrade : Upgrade) -> void:
 	if _chosen or upgrade == null:
@@ -262,6 +277,7 @@ func _on_picked(upgrade : Upgrade) -> void:
 	var close_tween := create_tween().set_parallel(true)
 	_tween = close_tween
 	picked.emit()
+
 	for child in node_card_container.get_children():
 		var card := child as UpgradeCard
 
@@ -328,6 +344,7 @@ func _on_picked(upgrade : Upgrade) -> void:
 
 	close_tween.chain().tween_callback(_close_done.bind(session_id))
 
+
 func _close_done(session_id : int) -> void:
 	if not is_inside_tree() or session_id != _session_id:
 		return
@@ -335,7 +352,9 @@ func _close_done(session_id : int) -> void:
 	hide()
 	modulate.a = 1.0
 	position = Vector2.ZERO
-	DataCollector.start_next_run()
+
+	DataCollector.finish_upgrade_selection()
+
 
 func _clear_cards() -> void:
 	if not is_instance_valid(node_card_container):
@@ -344,6 +363,7 @@ func _clear_cards() -> void:
 	for child in node_card_container.get_children():
 		node_card_container.remove_child(child)
 		child.queue_free()
+
 
 func _kill_tweens() -> void:
 	if _tween != null and _tween.is_valid():
@@ -355,12 +375,14 @@ func _kill_tweens() -> void:
 	_tween = null
 	_slam_tween = null
 
+
 func _session_is_current(session_id : int) -> bool:
 	return (
 		is_inside_tree()
 		and session_id == _session_id
 		and not _chosen
 	)
+
 
 func _nodes_valid() -> bool:
 	if (

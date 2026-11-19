@@ -23,6 +23,7 @@ signal caught
 @export var rope_max_pull_speed : float = 600.0
 @export var rope_pull_accel : float = 1500.0
 @export_range(0.0, 0.5, 0.01) var rope_length_variation : float = 0.2   # ±20%
+@export_range(0.0, 0.9, 0.01) var weight_variation : float = 0.25   # ±25% around the resource's stat_weight
 @export var asteroid_margin : float = 16.0   # roughly the debris half-size
 
 const SPEED_EASE_RATE := 2.0
@@ -68,6 +69,7 @@ var _bounded := false
 var _world_min := Vector2.ZERO
 var _world_max := Vector2.ZERO
 var _shape_variant : int = DebrisShapes.RANDOM_VARIANT
+var _weight : float = 1.0
 
 #region Initialization
 
@@ -96,6 +98,7 @@ func setup(debris : Debris, home_pos : Vector2 = Vector2.ZERO, leash_radius : fl
 	spin = randf_range(-data.drift_spin_max, data.drift_spin_max)
 	blast_velocity = Vector2.ZERO
 	_rope_len = data.rope_length * randf_range(1.0 - rope_length_variation, 1.0 + rope_length_variation)
+	_weight = data.stat_weight * randf_range(1.0 - weight_variation, 1.0 + weight_variation)
 	_rig = _rig if _rig else get_node_or_null("LightRig") as LightRig
 	_apply_rig()
 	_apply_shape()
@@ -128,7 +131,7 @@ func has_tag(tag : String) -> bool:
 	return tag in data.data_tags or tag in runtime_tags
 
 func get_weight() -> float:
-	return data.stat_weight
+	return _weight
 
 func get_value() -> int:
 	return roundi(data.stat_value * (data.quantum_multiplier if is_quantum and quantum_caught else 1.0))

@@ -1,12 +1,13 @@
 [gd_scene format=3 uid="uid://bcbp1txr7i5rt"]
 
 [ext_resource type="Theme" uid="uid://dap6826f78p24" path="res://Assets/theme.tres" id="1_theme"]
+[ext_resource type="Script" uid="uid://cht58hs2woi7k" path="res://Data/Menu/RunEndBanner.gd" id="2_script"]
 [ext_resource type="Shader" uid="uid://bd2ivxe3mx85y" path="res://Data/Menu/DitherVignette.gdshader" id="3_shader"]
 [ext_resource type="Script" uid="uid://c1qhnv5gfhb82" path="res://Data/Menu/DitherVignette.gd" id="4_vignette"]
 [ext_resource type="Script" uid="uid://demtto3knvw5u" path="res://Assets/Nodes/Menu/hangar_backdrop.gd" id="5_backdrop"]
 [ext_resource type="Script" uid="uid://cd2m4ls5seipq" path="res://Assets/Nodes/Menu/hangar_plate.gd" id="6_plate"]
 [ext_resource type="Script" uid="uid://dd02d5ef6xcpi" path="res://Assets/Nodes/Menu/hangar_progress_bar.gd" id="7_progress"]
-[ext_resource type="Script" uid="uid://cht58hs2woi7k" path="res://Data/Menu/RunEndBanner.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://bha6kswyvgpv8" path="res://Data/Player/RunReport.gd" id="7_ymj6i"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
 shader = ExtResource("3_shader")
@@ -16,8 +17,7 @@ shader_parameter/pixel_size = 4.0
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
 
-[node name="RunEndBanner" type="Control" node_paths=PackedStringArray("backdrop", "overlay", "backpanel", "tag", "title", "sub", "score", "flash", "overlow", "summary_lbl", "progress_bar")]
-visible = false
+[node name="RunEndBanner" type="Control" unique_id=1596823810 node_paths=PackedStringArray("overlay", "report", "tag", "title", "sub", "score", "flash", "overlow", "backdrop", "progress_bar")]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -28,19 +28,18 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("1_theme")
 script = ExtResource("2_script")
-backdrop = NodePath("Backdrop")
 overlay = NodePath("Overlay")
-backpanel = NodePath("Layout/Rows/Body/SummaryPanel")
+report = NodePath("Layout/Rows/Body/RunReport")
 tag = NodePath("Layout/Rows/TopBar/TitleBlock/TagLabel")
 title = NodePath("Layout/Rows/TopBar/TitleBlock/TitleLabel")
 sub = NodePath("Layout/Rows/TopBar/TitleBlock/SubtitleLabel")
 score = NodePath("Layout/Rows/TopBar/ScoreLabel")
 flash = NodePath("Flash")
-overlow = NodePath("Layout/Rows/Body/LogPanel/Margin/LogLabel")
-summary_lbl = NodePath("Layout/Rows/Body/SummaryPanel/Margin/SummaryLabel")
-progress_bar = NodePath("Layout/Rows/ProgressBar")
+overlow = NodePath("Layout/Rows/Body/LogPanel/Plate/VBoxContainer/Margin/VBoxContainer/LogLabel")
+backdrop = NodePath("Backdrop")
+progress_bar = NodePath("Layout/Rows/Body/LogPanel/Plate/VBoxContainer/Margin/VBoxContainer/ProgressBar")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=576048618]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -50,7 +49,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.01, 0.01, 0.05, 1)
 
-[node name="Backdrop" type="Control" parent="."]
+[node name="Backdrop" type="Control" parent="." unique_id=259869416]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -66,7 +65,7 @@ lane_count = 6
 pad_radius_ratio = 0.375
 pad_squash = 0.245
 
-[node name="Overlay" type="ColorRect" parent="."]
+[node name="Overlay" type="ColorRect" parent="." unique_id=1957713211]
 material = SubResource("ShaderMaterial_vignette")
 layout_mode = 1
 anchors_preset = 15
@@ -78,7 +77,7 @@ mouse_filter = 2
 script = ExtResource("4_vignette")
 metadata/_custom_type_script = "uid://c1qhnv5gfhb82"
 
-[node name="Layout" type="MarginContainer" parent="."]
+[node name="Layout" type="MarginContainer" parent="." unique_id=608968868]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -91,26 +90,26 @@ theme_override_constants/margin_top = 48
 theme_override_constants/margin_right = 64
 theme_override_constants/margin_bottom = 48
 
-[node name="Rows" type="VBoxContainer" parent="Layout"]
+[node name="Rows" type="VBoxContainer" parent="Layout" unique_id=1932208058]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 24
 
-[node name="TopBar" type="HBoxContainer" parent="Layout/Rows"]
+[node name="TopBar" type="HBoxContainer" parent="Layout/Rows" unique_id=20237868]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="TitleBlock" type="VBoxContainer" parent="Layout/Rows/TopBar"]
+[node name="TitleBlock" type="VBoxContainer" parent="Layout/Rows/TopBar" unique_id=761653954]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="TagLabel" type="Label" parent="Layout/Rows/TopBar/TitleBlock"]
+[node name="TagLabel" type="Label" parent="Layout/Rows/TopBar/TitleBlock" unique_id=1986710996]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
 theme_override_font_sizes/font_size = 18
 text = "// RUN END //"
 
-[node name="TitleLabel" type="Label" parent="Layout/Rows/TopBar/TitleBlock"]
+[node name="TitleLabel" type="Label" parent="Layout/Rows/TopBar/TitleBlock" unique_id=1252939494]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.96, 1, 1)
 theme_override_colors/font_shadow_color = Color(0, 0.9, 1, 0.55)
@@ -121,18 +120,17 @@ theme_override_font_sizes/font_size = 56
 text = "RUN ENDED"
 uppercase = true
 
-[node name="SubtitleLabel" type="Label" parent="Layout/Rows/TopBar/TitleBlock"]
+[node name="SubtitleLabel" type="Label" parent="Layout/Rows/TopBar/TitleBlock" unique_id=949484386]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.7, 0.8, 1)
 theme_override_font_sizes/font_size = 18
-text = ""
 
-[node name="TopSpacer" type="Control" parent="Layout/Rows/TopBar"]
+[node name="TopSpacer" type="Control" parent="Layout/Rows/TopBar" unique_id=485300396]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="ScoreLabel" type="Label" parent="Layout/Rows/TopBar"]
+[node name="ScoreLabel" type="Label" parent="Layout/Rows/TopBar" unique_id=1500872119]
 layout_mode = 2
 size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
@@ -140,17 +138,17 @@ theme_override_font_sizes/font_size = 28
 text = "SCORE"
 horizontal_alignment = 2
 
-[node name="Body" type="HBoxContainer" parent="Layout/Rows"]
+[node name="Body" type="HBoxContainer" parent="Layout/Rows" unique_id=325356044]
+custom_minimum_size = Vector2(0, 749)
 layout_mode = 2
-size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="LogPanel" type="Control" parent="Layout/Rows/Body"]
+[node name="LogPanel" type="Control" parent="Layout/Rows/Body" unique_id=87515226]
 custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Plate" type="Control" parent="Layout/Rows/Body/LogPanel"]
+[node name="Plate" type="Control" parent="Layout/Rows/Body/LogPanel" unique_id=1579504930]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -161,70 +159,84 @@ mouse_filter = 2
 script = ExtResource("6_plate")
 slide_reserve = 0.0
 
-[node name="Margin" type="MarginContainer" parent="Layout/Rows/Body/LogPanel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Layout/Rows/Body/LogPanel/Plate" unique_id=1833711852]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Layout/Rows/Body/LogPanel/Plate/VBoxContainer" unique_id=985167297]
+layout_mode = 2
+size_flags_vertical = 3
 mouse_filter = 2
 theme_override_constants/margin_left = 44
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 44
 theme_override_constants/margin_bottom = 20
 
-[node name="LogLabel" type="RichTextLabel" parent="Layout/Rows/Body/LogPanel/Margin"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Layout/Rows/Body/LogPanel/Plate/VBoxContainer/Margin" unique_id=1474444033]
 layout_mode = 2
+
+[node name="LogLabel" type="RichTextLabel" parent="Layout/Rows/Body/LogPanel/Plate/VBoxContainer/Margin/VBoxContainer" unique_id=140735176]
+layout_mode = 2
+size_flags_vertical = 3
 mouse_filter = 2
 theme_override_colors/default_color = Color(0.88, 0.96, 1, 1)
 theme_override_font_sizes/normal_font_size = 22
 theme_override_font_sizes/bold_font_size = 22
 bbcode_enabled = true
-text = ""
 scroll_active = false
 scroll_following_visible_characters = true
 autowrap_mode = 2
 
-[node name="BodySpacer" type="Control" parent="Layout/Rows/Body"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="SummaryPanel" type="PanelContainer" parent="Layout/Rows/Body"]
-size_flags_vertical = 0
-custom_minimum_size = Vector2(520, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
-
-[node name="Plate" type="Control" parent="Layout/Rows/Body/SummaryPanel"]
-layout_mode = 2
-mouse_filter = 2
-script = ExtResource("6_plate")
-slide_reserve = 0.0
-
-[node name="Margin" type="MarginContainer" parent="Layout/Rows/Body/SummaryPanel"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 44
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 44
-theme_override_constants/margin_bottom = 20
-
-[node name="SummaryLabel" type="Label" parent="Layout/Rows/Body/SummaryPanel/Margin"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.7, 0.8, 1)
-theme_override_font_sizes/font_size = 22
-
-[node name="ProgressBar" type="Control" parent="Layout/Rows"]
+[node name="ProgressBar" type="Control" parent="Layout/Rows/Body/LogPanel/Plate/VBoxContainer/Margin/VBoxContainer" unique_id=1373642305]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("7_progress")
 slide_reserve = 0.0
 
-[node name="Flash" type="ColorRect" parent="."]
+[node name="BodySpacer" type="Control" parent="Layout/Rows/Body" unique_id=859025385]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="SummaryPanel" type="PanelContainer" parent="Layout/Rows/Body" unique_id=1074300068]
+visible = false
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
+
+[node name="Plate" type="Control" parent="Layout/Rows/Body/SummaryPanel" unique_id=990982550]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("6_plate")
+slide_reserve = 0.0
+
+[node name="Margin" type="MarginContainer" parent="Layout/Rows/Body/SummaryPanel" unique_id=831124508]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 20
+
+[node name="SummaryLabel" type="Label" parent="Layout/Rows/Body/SummaryPanel/Margin" unique_id=2066838005]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.7, 0.8, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="RunReport" type="PanelContainer" parent="Layout/Rows/Body" unique_id=925392845]
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("7_ymj6i")
+min_size = Vector2(780, 450)
+
+[node name="Flash" type="ColorRect" parent="." unique_id=1081122678]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
